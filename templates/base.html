@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>InternHub</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='sidebar.css') }}"/>
+    <link rel="stylesheet" href="{{ url_for('static', filename='profile.css') }}"/>
+    <link rel="stylesheet" href="{{ url_for('static', filename='offers.css') }}"/>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet"/>
+    <link rel="stylesheet" href="{{ url_for('static', filename='my_applications.css') }}"/>
+    <link rel="stylesheet" href="{{ url_for('static', filename='dashboard.css') }}"/>
+    <link rel="stylesheet" href="{{ url_for('static', filename='messages.css') }}"/>
+    <link rel="stylesheet" href="{{ url_for('static', filename='notifications.css') }}"/>
+    <link rel="stylesheet" href="{{ url_for('static', filename='settings.css') }}"/>
+    <link rel="stylesheet" href="{{ url_for('static', filename='company.css') }}"/>
+  </head>
+  <body>
+    <!-- ══════════ SIDEBAR ══════════ -->
+    <aside class="sidebar">
+      <div class="sb-logo">
+        <div class="sb-logo-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#6d9f7e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 10v6M2 10l10-5 10 5-10 5z" />
+            <path d="M6 12v5c3 3 9 3 12 0v-5" />
+          </svg>
+        </div>
+        <span class="sb-logo-name">Intern<span>Hub</span></span>
+      </div>
+ 
+      <nav class="sb-nav">
+        {% set role = user.role %}
+
+        <!-- ═══ روابط الطالب ═══ -->
+        {% if role == 'student' %}
+        <div class="sb-section">Main</div>
+        <a class="sb-item" href="{{ url_for('dashboard') }}" onclick="switchSid(this)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="3" width="7" height="7" rx="1" /><rect x="14" y="3" width="7" height="7" rx="1" />
+            <rect x="3" y="14" width="7" height="7" rx="1" /><rect x="14" y="14" width="7" height="7" rx="1" />
+          </svg>
+          Dashboard
+        </a>
+        <a class="sb-item" href="{{ url_for('profile') }}" onclick="switchSid(this)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2" /><circle cx="12" cy="7" r="4" />
+          </svg>
+          My Profile
+        </a>
+        <div class="sb-section">Explore</div>
+        <a class="sb-item" href="{{ url_for('offers') }}" onclick="switchSid(this)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8" /><line x1="21" y1="21" x2="16.65" y2="16.65" />
+          </svg>
+          Browse Offers
+        </a>
+        <a class="sb-item" href="{{ url_for('my_applications') }}" onclick="switchSid(this)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z" /><polyline points="14 2 14 8 20 8" />
+          </svg>
+          My Applications
+        </a>
+
+        <!-- ═══ روابط الشركة ═══ -->
+        {% elif role == 'company' %}
+        <div class="sb-section">Company</div>
+        <a class="sb-item" href="{{ url_for('company_dashboard') }}" onclick="switchSid(this)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="3" width="7" height="7" rx="1" /><rect x="14" y="3" width="7" height="7" rx="1" />
+            <rect x="3" y="14" width="7" height="7" rx="1" /><rect x="14" y="14" width="7" height="7" rx="1" />
+          </svg>
+          Dashboard
+        </a>
+        <a class="sb-item" href="{{ url_for('company_offers') }}" onclick="switchSid(this)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M20 7h-9M14 17H5M17 3l-3 4 3 4M7 21l3-4-3-4" />
+          </svg>
+          My Offers
+        </a>
+        <a class="sb-item" href="{{ url_for('company_applicants') }}" onclick="switchSid(this)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2" /><circle cx="9" cy="7" r="4" />
+            <path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75" />
+          </svg>
+          Applicants
+        </a>
+        <a class="sb-item" href="{{ url_for('company_new_offer') }}" onclick="switchSid(this)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="12" y1="5" x2="12" y2="19" /><line x1="5" y1="12" x2="19" y2="12" />
+          </svg>
+          Post Offer
+        </a>
+
+        <!-- ═══ روابط الأدمن ═══ -->
+        {% elif role == 'admin' %}
+        <div class="sb-section">Administration</div>
+        <a class="sb-item" href="{{ url_for('admin_dashboard') }}" onclick="switchSid(this)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="3" width="7" height="7" rx="1" /><rect x="14" y="3" width="7" height="7" rx="1" />
+            <rect x="3" y="14" width="7" height="7" rx="1" /><rect x="14" y="14" width="7" height="7" rx="1" />
+          </svg>
+          Dashboard
+        </a>
+        <a class="sb-item" href="{{ url_for('admin_users') }}" onclick="switchSid(this)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2" /><circle cx="9" cy="7" r="4" />
+            <path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75" />
+          </svg>
+          Manage Users
+        </a>
+        <a class="sb-item" href="{{ url_for('admin_offers') }}" onclick="switchSid(this)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z" /><polyline points="14 2 14 8 20 8" />
+          </svg>
+          Manage Offers
+        </a>
+        {% endif %}
+
+        <!-- ═══ روابط مشتركة بين الجميع ═══ -->
+        <div class="sb-section">Account</div>
+        {% if role != 'admin' %}
+        <a class="sb-item" href="{{ url_for('messages') }}" onclick="switchSid(this)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/>
+          </svg>
+          Messages
+          {% if sidebar_unread_messages and sidebar_unread_messages > 0 %}
+          <span class="sb-badge">{{ sidebar_unread_messages }}</span>
+          {% endif %}
+        </a>
+        
+        <a class="sb-item" href="{{ url_for('notifications') }}" onclick="switchSid(this)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9" /><path d="M13.73 21a2 2 0 01-3.46 0" />
+          </svg>
+          Notifications
+          {% if sidebar_unread_notifications and sidebar_unread_notifications > 0 %}
+          <span class="sb-badge">{{ sidebar_unread_notifications }}</span>
+          {% endif %}
+        </a>
+        {% endif %}
+        <a class="sb-item" href="{{ url_for('settings') }}" onclick="switchSid(this)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="3" /><path d="M19.07 4.93a10 10 0 010 14.14M4.93 4.93a10 10 0 000 14.14"/>
+          </svg>
+          Settings
+        </a>
+        <a class="sb-item" href="{{ url_for('logout') }}" style="margin-top: 0.5rem">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4" /><polyline points="16 17 21 12 16 7" />
+            <line x1="21" y1="12" x2="9" y2="12" />
+          </svg>
+          Logout
+        </a>
+      </nav>
+ 
+      <div class="sb-user">
+        <div class="sb-avatar">
+          {{ user['first_name'][0].upper() }}{{ user['last_name'][0].upper() }}
+        </div>
+        <div class="sb-user-info">
+          <div class="sb-user-name">
+            {{ user['first_name'] }} {{ user['last_name'] }}
+          </div>
+          <div class="sb-user-role">
+            {{ user['role'] }} · {{ user['email'] }}
+          </div>
+        </div>
+      </div>
+    </aside>
+ 
+    <!-- ══════════ MAIN ══════════ -->
+        <main class="main">
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        <div class="flash-wrap">
+          {% for category, msg in messages %}
+          <div class="flash flash-{{ category }}">{{ msg }}</div>
+          {% endfor %}
+        </div>
+        {% endif %}
+      {% endwith %}
+      {% block content %}{% endblock %}</main>
+ 
+    <script src="{{ url_for('static', filename='profile.js') }}"></script>
+    <script src="{{ url_for('static', filename='offers.js') }}"></script>
+  </body>
+</html>

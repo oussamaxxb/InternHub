@@ -1,0 +1,156 @@
+{% extends "base.html" %} {% block content %}
+
+<div class="topbar">
+  <div class="topbar-left">
+    <h1>{{ profile.first_name }} <span>{{ profile.last_name }}</span></h1>
+    <p>{{ 'Company Profile' if profile.role == 'company' else 'Student Profile' }}</p>
+  </div>
+  <div class="topbar-actions">
+    <a href="javascript:history.back()" class="btn-ghost" style="text-decoration:none">Back</a>
+  </div>
+</div>
+
+<div class="content-layout">
+  <div>
+    <!-- بطاقة الهوية -->
+    <div class="card">
+      <div class="card-body">
+        <div class="pubp-head">
+          <div class="pubp-avatar">
+            {{ profile.first_name[0] }}{{ profile.last_name[0] }}
+          </div>
+          <div>
+            <div class="pubp-name">{{ profile.first_name }} {{ profile.last_name }}</div>
+            <span class="status-pill status-{{ profile.role }}">{{ profile.role }}</span>
+            {% if profile.role == 'company' and profile.company_name %}
+            <div class="pubp-sub">{{ profile.company_name }}</div>
+            {% endif %}
+            {% if profile.role == 'student' and profile.speciality %}
+            <div class="pubp-sub">{{ profile.speciality }}</div>
+            {% endif %}
+          </div>
+        </div>
+
+        {% if profile.bio %}
+        <div class="pubp-section">
+          <h3 class="detail-h">About</h3>
+          <p class="detail-text">{{ profile.bio }}</p>
+        </div>
+        {% endif %}
+
+        <!-- معلومات عامة -->
+        <div class="pubp-section">
+          <div class="pubp-info-grid">
+            {% if profile.university %}
+            <div class="pubp-info">
+              <span class="pubp-info-label">University</span>
+              <span class="pubp-info-value">{{ profile.university }}</span>
+            </div>
+            {% endif %}
+            {% if profile.location %}
+            <div class="pubp-info">
+              <span class="pubp-info-label">Location</span>
+              <span class="pubp-info-value">{{ profile.location }}</span>
+            </div>
+            {% endif %}
+            {% if profile.grad_year %}
+            <div class="pubp-info">
+              <span class="pubp-info-label">Graduation</span>
+              <span class="pubp-info-value">{{ profile.grad_year }}</span>
+            </div>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ محتوى خاص بالطالب: المهارات والخبرات ══ -->
+    {% if profile.role == 'student' %}
+      {% if skills %}
+      <div class="card" style="margin-top:1.2rem">
+        <div class="card-header"><div class="card-title">Skills</div></div>
+        <div class="card-body">
+          <div class="offer-skills">
+            {% for s in skills %}<span class="skill-pill">{{ s.skill_name }}</span>{% endfor %}
+          </div>
+        </div>
+      </div>
+      {% endif %}
+
+      {% if experiences %}
+      <div class="card" style="margin-top:1.2rem">
+        <div class="card-header"><div class="card-title">Experience</div></div>
+        <div class="card-body">
+          {% for e in experiences %}
+          <div class="pubp-exp">
+            <strong>{{ e.role }}</strong> · {{ e.company }}
+            <div class="pubp-exp-date">{{ e.start_date }} — {{ e.end_date or 'Present' }}</div>
+            {% if e.description %}<p class="detail-text">{{ e.description }}</p>{% endif %}
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+    {% endif %}
+
+    <!-- ══ محتوى خاص بالشركة: عروضها ══ -->
+    {% if profile.role == 'company' and company_offers %}
+    <div class="card" style="margin-top:1.2rem">
+      <div class="card-header"><div class="card-title">Active Offers</div></div>
+      <div class="card-body" style="padding:0">
+        <table class="data-table">
+          <thead><tr><th>Title</th><th>Location</th><th>Duration</th></tr></thead>
+          <tbody>
+            {% for o in company_offers %}
+            <tr>
+              <td>
+                <a href="{{ url_for('offer_detail', offer_id=o.id) }}"
+                   style="font-weight:600;color:var(--ink);text-decoration:none">{{ o.title }}</a><br />
+                <span class="cell-sub">{{ o.domain }}</span>
+              </td>
+              <td>{{ o.location }}</td>
+              <td>{{ o.duration }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+<style>
+  .pubp-head { display: flex; align-items: center; gap: 1rem; }
+  .pubp-avatar {
+    width: 64px; height: 64px; border-radius: 16px;
+    background: linear-gradient(135deg, #4a7c59, #6d9f7e);
+    color: #fff; display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 1.3rem; flex-shrink: 0;
+  }
+  .pubp-name { font-weight: 700; font-size: 1.1rem; color: var(--ink); margin-bottom: 0.3rem; }
+  .pubp-sub { font-size: 0.85rem; color: var(--muted); margin-top: 0.3rem; }
+  .pubp-section {
+    margin-top: 1.2rem; padding-top: 1.2rem;
+    border-top: 1px solid var(--fog, #ece6db);
+  }
+  .detail-h {
+    font-family: "DM Sans", sans-serif; font-size: 0.95rem;
+    font-weight: 700; color: var(--navy, #2d3a2e); margin-bottom: 0.5rem;
+  }
+  .detail-text { font-size: 0.86rem; line-height: 1.7; color: var(--text, #5a5248); }
+  .pubp-info-grid { display: flex; flex-wrap: wrap; gap: 1.5rem; }
+  .pubp-info { display: flex; flex-direction: column; gap: 0.2rem; }
+  .pubp-info-label {
+    font-size: 0.72rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em;
+  }
+  .pubp-info-value { font-size: 0.88rem; font-weight: 600; color: var(--ink); }
+  .pubp-exp { padding: 0.6rem 0; font-size: 0.86rem; color: var(--ink); }
+  .pubp-exp + .pubp-exp { border-top: 1px solid var(--fog, #ece6db); }
+  .pubp-exp-date { font-size: 0.76rem; color: var(--muted); margin: 0.2rem 0; }
+  .status-student { background: #e0ece0; color: #3a6a3a; }
+  .status-company { background: #f0e6d0; color: #8a6a2a; }
+  .status-admin   { background: #f0e0dc; color: #8a4a3a; }
+</style>
+
+{% endblock %}

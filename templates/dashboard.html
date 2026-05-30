@@ -1,0 +1,361 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="topbar">
+  <div class="topbar-left">
+    <h1>{{ greeting }}, <span>{{ user.first_name }}</span> 👋</h1>
+    <p>{{ today.strftime('%A, %B %d, %Y') }} — Here's what's happening today</p>
+  </div>
+  <div class="topbar-actions">
+    <a href="{{ url_for('offers') }}" class="btn-ghost" style="text-decoration:none;">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="11" cy="11" r="8" />
+        <line x1="21" y1="21" x2="16.65" y2="16.65" />
+      </svg>
+      Browse Offers
+    </a>
+    <a href="{{ url_for('profile') }}" class="btn-solid" style="text-decoration:none;">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z" />
+        <polyline points="14 2 14 8 20 8" />
+      </svg>
+      Upload CV
+    </a>
+  </div>
+</div>
+ 
+<!-- Hero -->
+<div class="hero-banner">
+  <div class="hero-text">
+    <h2>Your internship journey<br />starts <em>here</em></h2>
+    <p>
+      You have {{ stats.applications }} application{% if stats.applications != 1 %}s{% endif %} in progress
+      and {{ stats.matches }} active offers matching your profile.
+    </p>
+    <div class="hero-actions">
+      <a href="{{ url_for('offers') }}" class="hero-btn-solid" style="text-decoration:none;">View Recommendations</a>
+      <a href="{{ url_for('profile') }}" class="hero-btn-ghost" style="text-decoration:none;">Complete Profile</a>
+    </div>
+  </div>
+  <div class="hero-right">
+    <div class="progress-ring-wrap">
+      <svg viewBox="0 0 90 90" width="100" height="100">
+        <circle class="ring-bg" cx="45" cy="45" r="40" />
+        <circle class="ring-val" cx="45" cy="45" r="40"
+                style="stroke-dashoffset: {{ 251.2 - (251.2 * profile_strength / 100) }};" />
+      </svg>
+      <div class="ring-label">
+        <div class="ring-pct">{{ profile_strength }}%</div>
+        <div class="ring-sub">Profile</div>
+      </div>
+    </div>
+  </div>
+</div>
+ 
+<!-- Stats -->
+<div class="stats-grid">
+  <div class="stat-card">
+    <div class="stat-icon teal-i">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z" />
+      </svg>
+    </div>
+    <div class="stat-num">{{ stats.applications }}</div>
+    <div class="stat-lbl">Applications Sent</div>
+    <div class="stat-delta up">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <polyline points="18 15 12 9 6 15" />
+      </svg>
+      Total submitted
+    </div>
+  </div>
+ 
+  <div class="stat-card">
+    <div class="stat-icon gold-i">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M19 21l-7-5-7 5V5a2 2 0 012-2h10a2 2 0 012 2z" />
+      </svg>
+    </div>
+    <div class="stat-num">{{ stats.saved }}</div>
+    <div class="stat-lbl">Saved Offers</div>
+    <div class="stat-delta up">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <polyline points="18 15 12 9 6 15" />
+      </svg>
+      In your wishlist
+    </div>
+  </div>
+ 
+  <div class="stat-card">
+    <div class="stat-icon red-i">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z" />
+      </svg>
+    </div>
+    <div class="stat-num">{{ stats.interviews }}</div>
+    <div class="stat-lbl">Interview Scheduled</div>
+    <div class="stat-delta up">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <polyline points="18 15 12 9 6 15" />
+      </svg>
+      {% if stats.interviews > 0 %}Check schedule{% else %}None yet{% endif %}
+    </div>
+  </div>
+ 
+  <div class="stat-card">
+    <div class="stat-icon blue-i">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="12" cy="12" r="10" />
+        <polyline points="12 6 12 12 16 14" />
+      </svg>
+    </div>
+    <div class="stat-num">{{ stats.matches }}</div>
+    <div class="stat-lbl">Active Offers</div>
+    <div class="stat-delta up">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <polyline points="18 15 12 9 6 15" />
+      </svg>
+      Open positions
+    </div>
+  </div>
+</div>
+ 
+<div class="content-grid">
+  <div class="left-col">
+    <!-- Recommended Offers -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+          </svg>
+          Recommended for You
+        </div>
+        <a class="card-link" href="{{ url_for('offers') }}">See all →</a>
+      </div>
+      <div class="card-body">
+        <div class="offer-list">
+          {% if recommended %}
+            {% for o in recommended %}
+            <a href="{{ url_for('offers') }}" class="offer-row" style="text-decoration:none;color:inherit;">
+              <div class="offer-logo" style="background: linear-gradient(135deg, #1a3a2a, #2c6e49)">
+                {{ o.initials }}
+              </div>
+              <div class="offer-info">
+                <div class="offer-name">{{ o.title }}</div>
+                <div class="offer-company">{{ o.company_name }} · {{ o.location }}</div>
+                <div class="offer-meta">
+                  <span class="chip-sm">{{ o.duration }}</span>
+                  {% if o.stipend %}<span class="chip-sm gold">Paid</span>{% endif %}
+                </div>
+              </div>
+            </a>
+            {% endfor %}
+          {% else %}
+            <p style="color:var(--muted);text-align:center;padding:1rem;">No offers available</p>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+ 
+    <!-- Recent Activity -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10" />
+            <polyline points="12 6 12 12 16 14" />
+          </svg>
+          Recent Activity
+        </div>
+      </div>
+      <div class="card-body" style="padding: 0 1.4rem">
+        <div class="activity-list">
+          {% if activities %}
+            {% for a in activities %}
+            <div class="activity-item">
+              <div class="act-icon {% if a.activity_type == 'apply' %}teal{% elif a.activity_type == 'save' %}gold{% elif a.activity_type == 'message' %}red{% else %}teal{% endif %}">
+                {% if a.activity_type == 'apply' %}
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z" />
+                  </svg>
+                {% elif a.activity_type == 'save' %}
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M19 21l-7-5-7 5V5a2 2 0 012-2h10a2 2 0 012 2z" />
+                  </svg>
+                {% elif a.activity_type == 'message' %}
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z" />
+                  </svg>
+                {% else %}
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2" />
+                    <circle cx="12" cy="7" r="4" />
+                  </svg>
+                {% endif %}
+              </div>
+              <div class="act-info">
+                <div class="act-text">
+                  {{ a.description }}
+                  {% if a.related_entity %}— <span>{{ a.related_entity }}</span>{% endif %}
+                </div>
+                <div class="act-time">{{ a.created_at.strftime('%b %d, %Y') }}</div>
+              </div>
+            </div>
+            {% endfor %}
+          {% else %}
+            <p style="color:var(--muted);text-align:center;padding:1rem;">No recent activity</p>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+ 
+  <div class="right-col">
+    <!-- Upcoming Deadlines -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+            <line x1="16" y1="2" x2="16" y2="6" />
+            <line x1="8" y1="2" x2="8" y2="6" />
+            <line x1="3" y1="10" x2="21" y2="10" />
+          </svg>
+          Upcoming
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="upcoming-list">
+          {% if upcoming %}
+            {% for u in upcoming %}
+            <div class="upcoming-item">
+              <div class="upcoming-date">
+                <div class="u-day">{{ u.day }}</div>
+                <div class="u-month">{{ u.month }}</div>
+              </div>
+              <div class="upcoming-info">
+                <div class="upcoming-title">
+                  {% if u.type == 'interview' %}Interview — {{ u.title }}
+                  {% else %}{{ u.title }} Closes{% endif %}
+                </div>
+                <div class="upcoming-sub">{{ u.subtitle }}</div>
+              </div>
+              <span class="upcoming-badge {% if u.type == 'interview' %}ub-event{% else %}ub-deadline{% endif %}">
+                {% if u.type == 'interview' %}Interview{% else %}Deadline{% endif %}
+              </span>
+            </div>
+            {% endfor %}
+          {% else %}
+            <p style="color:var(--muted);text-align:center;padding:1rem;font-size:0.85rem;">Nothing upcoming</p>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+ 
+    <!-- Profile Strength -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2" />
+            <circle cx="12" cy="7" r="4" />
+          </svg>
+          Profile Strength
+        </div>
+        <span style="font-size: 0.72rem; font-weight: 700; color: var(--gold)">{{ profile_strength }}%</span>
+      </div>
+      <div class="card-body">
+        <div class="progress-list">
+          <div class="progress-row">
+            <div class="progress-label"><span>Basic Info</span><span>{% if user.first_name and user.email %}100%{% else %}0%{% endif %}</span></div>
+            <div class="progress-bar">
+              <div class="progress-fill" style="width: {% if user.first_name and user.email %}100{% else %}0{% endif %}%"></div>
+            </div>
+          </div>
+          <div class="progress-row">
+            <div class="progress-label"><span>Bio</span><span>{% if user.bio %}100%{% else %}0%{% endif %}</span></div>
+            <div class="progress-bar">
+              <div class="progress-fill" style="width: {% if user.bio %}100{% else %}0{% endif %}%"></div>
+            </div>
+          </div>
+          <div class="progress-row">
+            <div class="progress-label"><span>Profile Completion</span><span>{{ profile_strength }}%</span></div>
+            <div class="progress-bar">
+              <div class="progress-fill gold" style="width: {{ profile_strength }}%"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+ 
+    <!-- Quick Actions -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+          </svg>
+          Quick Actions
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="quick-grid">
+          <a href="{{ url_for('offers') }}" class="quick-btn" style="text-decoration:none;color:inherit;">
+            <div class="quick-btn-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="11" cy="11" r="8" />
+                <line x1="21" y1="21" x2="16.65" y2="16.65" />
+              </svg>
+            </div>
+            <div class="quick-btn-label">Browse Offers</div>
+            <div class="quick-btn-sub">{{ stats.matches }} active</div>
+          </a>
+          <a href="{{ url_for('my_applications') }}" class="quick-btn" style="text-decoration:none;color:inherit;">
+            <div class="quick-btn-icon gold-i">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z" />
+              </svg>
+            </div>
+            <div class="quick-btn-label">My Applications</div>
+            <div class="quick-btn-sub">{{ stats.applications }} total</div>
+          </a>
+          <a href="{{ url_for('messages') }}" class="quick-btn" style="text-decoration:none;color:inherit;">
+            <div class="quick-btn-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z" />
+              </svg>
+            </div>
+            <div class="quick-btn-label">Messages</div>
+            <div class="quick-btn-sub">{{ sidebar_unread_messages }} unread</div>
+          </a>
+          <a href="{{ url_for('profile') }}" class="quick-btn" style="text-decoration:none;color:inherit;">
+            <div class="quick-btn-icon gold-i">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2" />
+                <circle cx="12" cy="7" r="4" />
+              </svg>
+            </div>
+            <div class="quick-btn-label">Edit Profile</div>
+            <div class="quick-btn-sub">{{ profile_strength }}% complete</div>
+          </a>
+        </div>
+      </div>
+    </div>
+ 
+    {% if profile_strength < 100 %}
+    <div class="tip-card">
+      <div class="tip-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+        </svg>
+      </div>
+      <div class="tip-title">Complete your profile</div>
+      <div class="tip-text">
+        Profiles at 100% get 3× more recruiter views. You're at {{ profile_strength }}%.
+      </div>
+      <a href="{{ url_for('profile') }}" class="tip-btn" style="text-decoration:none;display:inline-block;">Complete Now →</a>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

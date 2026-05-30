@@ -1,0 +1,510 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>InternHub</title>
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='style.css') }}"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Serif+Display&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <div class="container" id="container">
+      <!-- ══ FORM AREA (left) ══ -->
+      <div class="form-area">
+        <!-- SIGN IN -->
+        <div class="form form-signin">
+          <div class="logo-row">
+            <div class="logo-icon">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="#26b5a0"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M22 10v6M2 10l10-5 10 5-10 5z" />
+                <path d="M6 12v5c3 3 9 3 12 0v-5" />
+              </svg>
+            </div>
+            <span class="logo-name">Intern<span>Hub</span></span>
+          </div>
+          <div class="accent-bar"></div>
+          <div class="fh">
+            <h2>Welcome back</h2>
+            <p>Login to access your dashboard</p>
+          </div>
+
+          <form action="/login" method="post">
+            <!--  
+      <div class="rtabs">
+        <button type="button" class="rtab active" name="student" onclick="selRole(this)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 14l9-5-9-5-9 5 9 5z"/><path d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z"/></svg>
+          Student
+        </button>
+        <button type="button" class="rtab" name="company" onclick="selRole(this)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v2"/></svg>
+          Company
+        </button>
+        <button type="button" class="rtab" name="admin" onclick="selRole(this)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>
+          Admin
+        </button>
+      </div>
+      -->
+            <div class="field">
+              <label>Email Address</label>
+              <div class="iw">
+                <svg
+                  class="ico"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                >
+                  <path
+                    d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"
+                  />
+                  <polyline points="22,6 12,13 2,6" />
+                </svg>
+                <input
+                  type="email"
+                  id="si-email"
+                  name="loginEmail"
+                  placeholder="you@university.edu"
+                />
+              </div>
+            </div>
+
+            <div class="field">
+              <div class="fmeta">
+                <label>Password</label>
+                <a href="#" class="forgot">Forgot password?</a>
+              </div>
+              <div class="iw">
+                <svg
+                  class="ico"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                >
+                  <rect x="3" y="11" width="18" height="11" rx="2" />
+                  <path d="M7 11V7a5 5 0 0110 0v4" />
+                </svg>
+                <svg
+                  class="ico-eye"
+                  id="si-eye"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  onclick="togglePwd('si-pwd', 'si-eye')"
+                >
+                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                  <circle cx="12" cy="12" r="3" />
+                </svg>
+                <input
+                  type="password"
+                  id="si-pwd"
+                  class="pwd-in"
+                  name="loginPassword"
+                  placeholder="••••••••"
+                />
+              </div>
+            </div>
+
+            <div class="remember">
+              <input type="checkbox" id="si-rem" name="keepMe" />
+              <span>Keep me signed in for 30 days</span>
+            </div>
+
+            <button class="btn-main" id="si-btn" onclick="doSignIn()">
+              Login
+              <svg
+                width="13"
+                height="13"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.5"
+              >
+                <line x1="5" y1="12" x2="19" y2="12" />
+                <polyline points="12 5 19 12 12 19" />
+              </svg>
+            </button>
+          </form>
+          <div class="divider">or</div>
+          <div class="form-foot">
+            No account?
+            <a
+              href="#"
+              onclick="
+                showSignup();
+                return false;
+              "
+              >Create one</a
+            >
+          </div>
+        </div>
+
+        <!-- SIGN UP -->
+        <div class="form form-signup">
+          <div class="logo-row">
+            <div class="logo-icon">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="#26b5a0"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M22 10v6M2 10l10-5 10 5-10 5z" />
+                <path d="M6 12v5c3 3 9 3 12 0v-5" />
+              </svg>
+            </div>
+            <span class="logo-name">Intern<span>Hub</span></span>
+          </div>
+          <div class="accent-bar"></div>
+          <div class="fh">
+            <h2>Create account</h2>
+            <p>Join InternHub and start your journey</p>
+          </div>
+
+          <form action="/signup" method="post">
+            <input
+              type="hidden"
+              name="user_role"
+              id="user_role"
+              value="student"
+            />
+            <div class="rtabs">
+              <button
+                type="button"
+                class="rtab active"
+                name="student"
+                onclick="selRole(this)"
+              >
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                >
+                  <path d="M12 14l9-5-9-5-9 5 9 5z" />
+                  <path
+                    d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z"
+                  />
+                </svg>
+                Student
+              </button>
+              <button
+                type="button"
+                class="rtab"
+                name="company"
+                onclick="selRole(this)"
+              >
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                >
+                  <rect x="2" y="7" width="20" height="14" rx="2" />
+                  <path d="M16 7V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v2" />
+                </svg>
+                Company
+              </button>
+              <button
+                type="button"
+                class="rtab"
+                name="admin"
+                onclick="selRole(this)"
+              >
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                >
+                  <path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2" />
+                  <circle cx="9" cy="7" r="4" />
+                  <path d="M23 21v-2a4 4 0 00-3-3.87" />
+                  <path d="M16 3.13a4 4 0 010 7.75" />
+                </svg>
+                Admin
+              </button>
+            </div>
+
+            <div class="two-col">
+              <div class="field">
+                <label>First Name</label>
+                <div class="iw">
+                  <svg
+                    class="ico"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                  >
+                    <path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2" />
+                    <circle cx="12" cy="7" r="4" />
+                  </svg>
+                  <input
+                    type="text"
+                    id="su-fn"
+                    name="firstName"
+                    placeholder="John"
+                  />
+                </div>
+              </div>
+              <div class="field">
+                <label>Last Name</label>
+                <div class="iw">
+                  <svg
+                    class="ico"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                  >
+                    <path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2" />
+                    <circle cx="12" cy="7" r="4" />
+                  </svg>
+                  <input
+                    type="text"
+                    id="su-ln"
+                    name="lastName"
+                    placeholder="Doe"
+                  />
+                </div>
+              </div>
+            </div>
+
+            <div class="field">
+              <label>University Email</label>
+              <div class="iw">
+                <svg
+                  class="ico"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                >
+                  <path
+                    d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"
+                  />
+                  <polyline points="22,6 12,13 2,6" />
+                </svg>
+                <input
+                  name="email"
+                  type="email"
+                  id="su-em"
+                  placeholder="you@university.edu"
+                />
+              </div>
+            </div>
+
+            <div class="field">
+              <label>Password</label>
+              <div class="iw">
+                <svg
+                  class="ico"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                >
+                  <rect x="3" y="11" width="18" height="11" rx="2" />
+                  <path d="M7 11V7a5 5 0 0110 0v4" />
+                </svg>
+                <svg
+                  class="ico-eye"
+                  id="su-eye"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  onclick="togglePwd('su-pw', 'su-eye')"
+                >
+                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                  <circle cx="12" cy="12" r="3" />
+                </svg>
+                <input
+                  type="password"
+                  id="su-pw"
+                  class="pwd-in"
+                  name="signupPassword"
+                  placeholder="Min. 8 characters"
+                  oninput="strength(this.value)"
+                />
+              </div>
+              <div class="sw">
+                <div class="ss" id="s1"></div>
+                <div class="ss" id="s2"></div>
+                <div class="ss" id="s3"></div>
+                <div class="ss" id="s4"></div>
+              </div>
+            </div>
+
+            <div class="terms">
+              <input type="checkbox" id="su-t" />
+              <span
+                >I agree to the <a href="#">Terms of Service</a> and
+                <a href="#">Privacy Policy</a></span
+              >
+            </div>
+
+            <button
+              type="submit"
+              class="btn-main"
+              id="su-btn"
+              onclick="doSignUp()"
+            >
+              Create Account
+              <svg
+                width="13"
+                height="13"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.5"
+              >
+                <line x1="5" y1="12" x2="19" y2="12" />
+                <polyline points="12 5 19 12 12 19" />
+              </svg>
+            </button>
+          </form>
+          <div class="divider">or</div>
+          <div class="form-foot">
+            Have an account?
+            <a
+              href="#"
+              onclick="
+                showLogin();
+                return false;
+              "
+              >Sign in</a
+            >
+          </div>
+        </div>
+      </div>
+      <!-- /form-area -->
+
+      <!-- ══ OVERLAY (right, slides left on signup) ══ -->
+      <div class="overlay">
+        <div class="geo-ring"></div>
+        <div class="geo-ring"></div>
+        <div class="geo-ring"></div>
+        <div class="geo-bar"></div>
+        <div class="float-badge">🎓 University Internship Management</div>
+        <div class="pulse-ring"></div>
+        <div class="brand-icon">
+          <svg
+            viewBox="0 0 140 140"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <circle
+              cx="70"
+              cy="70"
+              r="66"
+              fill="rgba(255,255,255,.04)"
+              stroke="rgba(255,255,255,.08)"
+              stroke-width="1.5"
+            />
+            <polygon
+              points="70,32 112,55 70,78 28,55"
+              fill="none"
+              stroke="#1e8a7a"
+              stroke-width="2.5"
+              stroke-linejoin="round"
+            />
+            <polyline
+              points="48,67 48,94 70,105 92,94 92,67"
+              fill="none"
+              stroke="#c9a84c"
+              stroke-width="2.5"
+              stroke-linejoin="round"
+            />
+            <line
+              x1="112"
+              y1="55"
+              x2="112"
+              y2="76"
+              stroke="#1e8a7a"
+              stroke-width="2.5"
+              stroke-linecap="round"
+            />
+            <circle cx="112" cy="80" r="4.5" fill="#c9a84c" />
+            <circle cx="32" cy="38" r="3" fill="rgba(30,138,122,.5)" />
+            <circle cx="108" cy="100" r="2" fill="rgba(201,168,76,.4)" />
+            <circle cx="22" cy="85" r="2" fill="rgba(255,255,255,.15)" />
+          </svg>
+        </div>
+
+        <!-- shown on sign-in page -->
+        <div class="ov-block ov-signin">
+          <div class="brand-copy">
+            <h1>Manage internships<br />with <span>precision</span></h1>
+            <p>
+              A unified platform connecting students, companies, and
+              universities.
+            </p>
+            <div class="features">
+              <div class="fp">
+                <span class="dot"></span>Track applications in real time
+              </div>
+              <div class="fp">
+                <span class="dot"></span>Digital reports &amp; evaluations
+              </div>
+              <div class="fp">
+                <span class="dot"></span>Automated company matching
+              </div>
+            </div>
+          </div>
+          <div class="ov-switch">
+            <button type="submit" class="btn-sw" onclick="showSignup()">
+              Create an Account →
+            </button>
+          </div>
+        </div>
+
+        <!-- shown on sign-up page -->
+        <div class="ov-block ov-signup">
+          <div class="brand-copy">
+            <h1>Already part of<br />our <span>network?</span></h1>
+            <p>Sign in and pick up right where you left off.</p>
+            <div class="features">
+              <div class="fp">
+                <span class="dot"></span>View all active internships
+              </div>
+              <div class="fp">
+                <span class="dot"></span>Check supervisor feedback
+              </div>
+              <div class="fp">
+                <span class="dot"></span>Download certificates instantly
+              </div>
+            </div>
+          </div>
+          <div class="ov-switch">
+            <button type="submit" class="btn-sw" onclick="showLogin()">
+              ← Sign In
+            </button>
+          </div>
+        </div>
+      </div>
+      <!-- /overlay -->
+    </div>
+    <!-- /container -->
+
+    <script src="{{ url_for('static', filename='scrpt.js') }}"></script>
+  </body>
+</html>

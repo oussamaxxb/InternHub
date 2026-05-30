@@ -1,0 +1,236 @@
+{% extends "base.html" %} {% block content %}
+
+<!-- ══ شريط التنقّل العلوي ══ -->
+<div class="topbar">
+  <div class="topbar-left">
+    <h1>Offer <span>Details</span></h1>
+      {% if role == 'student' %}
+      <p>Review the full description before applying</p>
+      {% endif %}
+  </div>
+  {% if role == 'student' %}
+  <div class="topbar-actions">
+    <a href="{{ url_for('offers') }}" class="btn-ghost" style="text-decoration:none">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <line x1="19" y1="12" x2="5" y2="12" />
+        <polyline points="12 19 5 12 12 5" />
+      </svg>
+      Back to Offers
+    </a>
+  </div>
+  {% endif %}
+</div>
+
+<!-- ══ تخطيط الصفحة: تفاصيل + جانب ══ -->
+<div class="content-layout">
+  <!-- ════ العمود الرئيسي ════ -->
+  <div>
+    <!-- بطاقة العرض الكبيرة -->
+    <div class="offer-card" style="cursor:default">
+      {% if offer.is_featured %}
+      <span class="card-featured-badge">⭐ Featured</span>
+      {% endif %}
+
+      <!-- رأس البطاقة -->
+      <div class="offer-card-top">
+        <div class="company-logo" style="background:{{ offer.logo_gradient }};">
+          {{ offer.company_logo }}
+        </div>
+        <div class="offer-header">
+          <div class="offer-company">
+            {% if offer.company_id %}
+            <a href="{{ url_for('user_profile', profile_id=offer.company_id) }}"
+               style="color:inherit;text-decoration:none">{{ offer.company_name }}</a>
+            {% else %}
+            {{ offer.company_name }}
+            {% endif %}
+          </div>
+          <div class="offer-title">{{ offer.title }}</div>
+          <span class="offer-domain">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="2" y="3" width="20" height="14" rx="2" />
+              <line x1="8" y1="21" x2="16" y2="21" />
+              <line x1="12" y1="17" x2="12" y2="21" />
+            </svg>
+            {{ offer.domain }}
+          </span>
+        </div>
+      </div>
+
+      <!-- جدول المعلومات -->
+      <div class="offer-card-body">
+        <div class="offer-meta-grid">
+          <div class="offer-meta-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z" />
+              <circle cx="12" cy="10" r="3" />
+            </svg>
+            <span>{{ offer.location }}</span>
+          </div>
+          <div class="offer-meta-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="10" />
+              <polyline points="12 6 12 12 16 14" />
+            </svg>
+            <strong>{{ offer.duration }}</strong>
+          </div>
+          <div class="offer-meta-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="12" y1="1" x2="12" y2="23" />
+              <path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6" />
+            </svg>
+            {% if offer.stipend %}
+            <strong>{{ offer.stipend }}</strong>
+            {% else %}
+            <span>Unpaid</span>
+            {% endif %}
+          </div>
+          <div class="offer-meta-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2" />
+              <circle cx="9" cy="7" r="4" />
+            </svg>
+            <span>{{ offer.slots }} slot{% if offer.slots != 1 %}s{% endif %}</span>
+          </div>
+        </div>
+
+        <!-- الوصف الكامل -->
+        <div class="detail-section">
+          <h3 class="detail-h">About this internship</h3>
+          <p class="detail-text">{{ offer.description or 'No description provided.' }}</p>
+        </div>
+
+        <!-- المهارات المطلوبة -->
+        {% if offer.skills_list %}
+        <div class="detail-section">
+          <h3 class="detail-h">Required skills</h3>
+          <div class="offer-skills">
+            {% for skill in offer.skills_list %}
+            <span class="skill-pill">{{ skill }}</span>
+            {% endfor %}
+          </div>
+        </div>
+        {% endif %}
+
+        <!-- الموعد النهائي -->
+        <div class="detail-section">
+          <h3 class="detail-h">Application deadline</h3>
+          <p class="detail-text">
+            {{ offer.deadline }}
+            {% if offer.days_left > 0 %}
+            — <strong>{{ offer.days_left }} day{% if offer.days_left != 1 %}s{% endif %} left</strong>
+            {% else %}
+            — <strong style="color:#b5835a">Closed</strong>
+            {% endif %}
+          </p>
+        </div>
+      </div>
+
+      <!-- أزرار الإجراءات -->
+      {% if role == 'student' %}
+      <div class="offer-card-footer" style="justify-content:flex-end;gap:0.6rem">
+        <!-- زر الحفظ / إلغاء الحفظ -->
+        {% if offer.is_saved %}
+        <form action="{{ url_for('unsave_offer', offer_id=offer.id) }}" method="POST">
+          <button type="submit" class="btn-save saved" title="Remove from saved">
+            <svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2">
+              <path d="M19 21l-7-5-7 5V5a2 2 0 012-2h10a2 2 0 012 2z" />
+            </svg>
+          </button>
+        </form>
+        {% else %}
+        <form action="{{ url_for('save_offer', offer_id=offer.id) }}" method="POST">
+          <button type="submit" class="btn-save" title="Save offer">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M19 21l-7-5-7 5V5a2 2 0 012-2h10a2 2 0 012 2z" />
+            </svg>
+          </button>
+        </form>
+        {% endif %}
+
+        <!-- زر التقديم -->
+        {% if offer.is_applied %}
+        <span class="btn-apply" style="background:var(--fog);color:var(--muted);cursor:default">
+          ✓ Already Applied
+        </span>
+        {% elif offer.days_left > 0 %}
+        <a href="{{ url_for('apply', offer_id=offer.id) }}" class="btn-apply">Apply Now</a>
+        {% else %}
+        <span class="btn-apply" style="background:var(--fog);color:var(--muted);cursor:default">
+          Closed
+        </span>
+        {% endif %}
+      </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- ════ العمود الجانبي: عروض مشابهة ════ -->
+  {% if role == 'student' %}
+  <div class="right-panel">
+    <div class="rpanel-card">
+      <div class="rpanel-header">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="10" />
+          <line x1="2" y1="12" x2="22" y2="12" />
+        </svg>
+        <span class="rpanel-header-title">Similar Offers</span>
+      </div>
+      <div class="rpanel-body" style="padding:0.7rem 0.9rem">
+        {% if similar %}
+        {% for s in similar %}
+        <a href="{{ url_for('offer_detail', offer_id=s.id) }}"
+           class="similar-row" style="text-decoration:none;color:inherit">
+          <div class="company-logo" style="background:{{ s.logo_gradient }};width:38px;height:38px;font-size:0.8rem">
+            {{ s.company_logo }}
+          </div>
+          <div>
+            <div style="font-weight:600;font-size:0.85rem;color:var(--ink)">{{ s.title }}</div>
+            <div style="font-size:0.75rem;color:var(--muted)">{{ s.company_name }} · {{ s.location }}</div>
+          </div>
+        </a>
+        {% endfor %}
+        {% else %}
+        <p style="font-size:0.8rem;color:var(--muted);padding:0.5rem">
+          No similar offers found.
+        </p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+  {% endif %}
+</div>
+
+<style>
+  /* تنسيقات خاصة بصفحة التفاصيل — بنفس متغيرات الهوية البصرية */
+  .detail-section { margin-top: 1.3rem; }
+  .detail-h {
+    font-family: "DM Sans", sans-serif;
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--navy);
+    margin-bottom: 0.5rem;
+  }
+  .detail-text {
+    font-size: 0.86rem;
+    line-height: 1.7;
+    color: var(--text);
+  }
+  .btn-save.saved {
+    background: var(--gold);
+    color: var(--white);
+    border-color: var(--gold);
+  }
+  .btn-save { border: none; cursor: pointer; }
+  .similar-row {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.6rem 0;
+    border-bottom: 1px solid var(--fog);
+  }
+  .similar-row:last-child { border-bottom: none; }
+  .similar-row:hover { opacity: 0.75; }
+</style>
+
+{% endblock %}

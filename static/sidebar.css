@@ -1,0 +1,174 @@
+/* ════════════════════════════════════════════════
+   sidebar.css — تنسيق السايدبار الموحّد
+   --------------------------------------------------
+   ملف مشترك يُحمّل في كل الصفحات عبر base.html.
+   استُخرج من profile.css لتوحيد السايدبار ومنع
+   اختفاء العناصر بسبب تضارب ملفات CSS المتعددة.
+   ════════════════════════════════════════════════ */
+
+.sidebar::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(
+      ellipse 120% 60% at 10% 0%,
+      rgba(74, 124, 89, 0.35) 0%,
+      transparent 55%
+    ),
+    radial-gradient(
+      ellipse 80% 80% at 90% 100%,
+      rgba(181, 131, 90, 0.18) 0%,
+      transparent 55%
+    );
+  pointer-events: none;
+}
+
+.sb-logo {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 1.6rem 1.4rem 1.2rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+  position: relative;
+}
+
+.sb-logo-icon {
+  width: 32px;
+  height: 32px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.sb-logo-icon svg {
+  width: 18px;
+  height: 18px;
+}
+
+.sb-logo-name {
+  font-family: "DM Serif Display", serif;
+  font-size: 1.05rem;
+  color: var(--white);
+}
+
+.sb-logo-name span {
+  color: var(--gold);
+}
+
+.sb-nav {
+  flex: 1;
+  padding: 1rem 0;
+  overflow-y: auto;
+  position: relative;
+}
+
+.sb-section {
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.28);
+  padding: 0.6rem 1.4rem 0.3rem;
+}
+
+.sb-item {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.62rem 1.4rem;
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.55);
+  cursor: pointer;
+  text-decoration: none;
+  transition:
+    background 0.18s,
+    color 0.18s;
+  position: relative;
+}
+
+.sb-item svg {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+
+.sb-item:hover {
+  background: rgba(255, 255, 255, 0.07);
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.sb-item.active {
+  background: rgba(74, 124, 89, 0.25);
+  color: var(--white);
+}
+
+.sb-item.active::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background: var(--gold);
+  border-radius: 0 2px 2px 0;
+}
+
+.sb-badge {
+  margin-left: auto;
+  background: var(--gold);
+  color: var(--white);
+  font-size: 0.58rem;
+  font-weight: 700;
+  padding: 0.15rem 0.4rem;
+  border-radius: 999px;
+  min-width: 18px;
+  text-align: center;
+}
+
+.sb-user {
+  padding: 1rem 1.2rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  position: relative;
+  cursor: pointer;
+}
+
+.sb-avatar {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--teal), var(--gold));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--white);
+  flex-shrink: 0;
+}
+
+.sb-user-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.sb-user-name {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--white);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sb-user-role {
+  font-size: 0.65rem;
+  color: rgba(255, 255, 255, 0.38);
+}

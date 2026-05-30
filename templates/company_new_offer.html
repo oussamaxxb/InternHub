@@ -1,0 +1,129 @@
+{% extends "base.html" %} {% block content %}
+
+<div class="topbar">
+  <div class="topbar-left">
+    <h1>Post New <span>Offer</span></h1>
+    <p>Fill in the details of your internship offer</p>
+  </div>
+  <div class="topbar-actions">
+    <a href="{{ url_for('company_offers') }}" class="btn-ghost" style="text-decoration:none">
+      Cancel
+    </a>
+  </div>
+</div>
+
+<div class="card" style="max-width:780px">
+  <div class="card-body">
+    <!-- النموذج: POST إلى نفس الـ route -->
+    <form method="POST" action="{{ url_for('company_new_offer') }}" class="offer-form">
+
+      <div class="form-group">
+        <label class="form-label">Offer Title <span class="req">*</span></label>
+        <input type="text" name="title" class="form-input"
+               placeholder="e.g. Frontend Developer Intern" required />
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Location <span class="req">*</span></label>
+          <input type="text" name="location" class="form-input"
+                 placeholder="e.g. Algiers" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Domain <span class="req">*</span></label>
+          <input type="text" name="domain" class="form-input"
+                 placeholder="e.g. Web Development" required />
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Duration <span class="req">*</span></label>
+          <input type="text" name="duration" class="form-input"
+                 placeholder="e.g. 3 months" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Stipend</label>
+          <input type="text" name="stipend" class="form-input"
+                 placeholder="e.g. 25000 DZD or Unpaid" />
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Number of Slots</label>
+          <input type="number" name="slots" class="form-input"
+                 value="1" min="1" max="50" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Application Deadline <span class="req">*</span></label>
+          <input type="date" name="deadline" class="form-input" required />
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Required Skills</label>
+        <input type="text" name="skills" class="form-input"
+               placeholder="Comma-separated, e.g. HTML, CSS, JavaScript, React" />
+        <span class="form-hint">Separate each skill with a comma.</span>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Description</label>
+        <textarea name="description" class="form-input" rows="5"
+                  placeholder="Describe the internship, responsibilities, and what the intern will learn..."></textarea>
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn-solid">Publish Offer</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<style>
+  .offer-form .form-group { margin-bottom: 1.1rem; }
+  .form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+  }
+  .form-label {
+    display: block;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--navy);
+    margin-bottom: 0.4rem;
+    font-family: "DM Sans", sans-serif;
+  }
+  .req { color: #b5835a; }
+  .form-input {
+    width: 100%;
+    padding: 0.7rem 0.9rem;
+    border: 1px solid var(--fog2);
+    border-radius: 10px;
+    font-size: 0.86rem;
+    font-family: "DM Sans", sans-serif;
+    color: var(--ink);
+    background: var(--white);
+    box-sizing: border-box;
+  }
+  .form-input:focus {
+    outline: none;
+    border-color: var(--green, #4a7c59);
+  }
+  textarea.form-input { resize: vertical; }
+  .form-hint {
+    font-size: 0.74rem;
+    color: var(--muted);
+    margin-top: 0.3rem;
+    display: block;
+  }
+  .form-actions {
+    margin-top: 1.4rem;
+    display: flex;
+    justify-content: flex-end;
+  }
+</style>
+
+{% endblock %}

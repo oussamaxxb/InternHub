@@ -1,0 +1,152 @@
+/* ════════════════════════════════════════════════
+   company.css — تنسيقات صفحات الشركة
+   --------------------------------------------------
+   يُحمّل عبر base.html. يستخدم نفس متغيرات الهوية
+   البصرية (--ink, --muted, --fog, --green ...).
+   ════════════════════════════════════════════════ */
+
+/* ── صف بطاقات الإحصائيات ── */
+.stats-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1rem;
+  margin-top: 0.4rem;
+}
+.stat-box {
+  background: var(--white, #fff);
+  border: 1px solid var(--fog, #ece6db);
+  border-radius: 14px;
+  padding: 1.1rem 1.2rem;
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+}
+.stat-icon {
+  width: 46px;
+  height: 46px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.stat-icon svg { width: 22px; height: 22px; }
+.stat-value {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--ink, #2d2a24);
+  font-family: "DM Sans", sans-serif;
+  line-height: 1;
+}
+.stat-label {
+  font-size: 0.76rem;
+  color: var(--muted, #8a8276);
+  margin-top: 0.25rem;
+}
+
+/* ── جدول البيانات ── */
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: "DM Sans", sans-serif;
+}
+.data-table thead th {
+  text-align: left;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted, #8a8276);
+  padding: 0.7rem 1rem;
+  border-bottom: 1px solid var(--fog, #ece6db);
+}
+.data-table tbody td {
+  padding: 0.85rem 1rem;
+  font-size: 0.84rem;
+  color: var(--ink, #2d2a24);
+  border-bottom: 1px solid var(--fog, #ece6db);
+  vertical-align: middle;
+}
+.data-table tbody tr:last-child td { border-bottom: none; }
+.data-table tbody tr:hover { background: rgba(0, 0, 0, 0.015); }
+.cell-sub {
+  font-size: 0.74rem;
+  color: var(--muted, #8a8276);
+}
+
+/* ── شارة عدد المتقدمين ── */
+.count-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 30px;
+  padding: 0.25rem 0.55rem;
+  border-radius: 8px;
+  background: var(--fog, #ece6db);
+  color: var(--ink, #2d2a24);
+  font-weight: 700;
+  font-size: 0.8rem;
+  text-decoration: none;
+}
+.count-badge:hover { background: #ddd5c5; }
+
+/* ── أزرار صف الجدول ── */
+.row-actions {
+  display: flex;
+  gap: 0.4rem;
+  align-items: center;
+}
+.row-actions form { margin: 0; }
+
+/* ── حالة فارغة ── */
+.empty-state {
+  text-align: center;
+  padding: 2.2rem 1rem;
+}
+.empty-state h3 {
+  font-size: 1rem;
+  color: var(--ink, #2d2a24);
+  margin: 0.3rem 0;
+}
+.empty-state p {
+  font-size: 0.85rem;
+  color: var(--muted, #8a8276);
+  margin: 0;
+}
+
+/* ── شارات الحالة (مشتركة) ── */
+.status-pill {
+  padding: 0.25rem 0.65rem;
+  border-radius: 7px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: capitalize;
+  display: inline-block;
+}
+.status-submitted { background: #ece6db; color: #6a5a48; }
+.status-reviewed  { background: #dce6ec; color: #3a5a6a; }
+.status-interview { background: #f0e6d0; color: #8a6a2a; }
+.status-accepted  { background: #e0ece0; color: #3a6a3a; }
+.status-rejected  { background: #f0e0dc; color: #8a4a3a; }
+
+/* ── أزرار صغيرة (مشتركة) ── */
+.mini-btn {
+  padding: 0.4rem 0.8rem;
+  border-radius: 8px;
+  font-size: 0.76rem;
+  font-weight: 600;
+  border: 1px solid var(--fog2, #ddd5c5);
+  background: var(--white, #fff);
+  color: var(--ink, #2d2a24);
+  cursor: pointer;
+  text-decoration: none;
+  font-family: "DM Sans", sans-serif;
+}
+.mini-btn:hover { background: var(--fog, #ece6db); }
+.mini-btn.danger { color: #a8503c; }
+.mini-btn.danger:hover { background: #f0e0dc; }
+
+/* ── استجابة للشاشات الصغيرة ── */
+@media (max-width: 900px) {
+  .stats-row { grid-template-columns: repeat(2, 1fr); }
+}

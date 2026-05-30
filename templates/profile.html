@@ -1,0 +1,1078 @@
+{% extends "base.html" %} {% block content %}
+<!-- top bar -->
+<div class="topbar">
+  <div class="topbar-title">My <span>Profile</span></div>
+  <div class="topbar-actions">
+    <button class="btn-ghost">
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+      >
+        <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4" />
+        <polyline points="7 10 12 15 17 10" />
+        <line x1="12" y1="15" x2="12" y2="3" />
+      </svg>
+      Export CV
+    </button>
+    <button class="btn-solid">
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+      >
+        <path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7" />
+        <path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z" />
+      </svg>
+      Edit Profile
+    </button>
+  </div>
+</div>
+
+<!-- HERO CARD -->
+<div class="profile-hero">
+  <div class="hero-cover">
+    <button class="cover-edit">
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+      >
+        <path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7" />
+        <path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z" />
+      </svg>
+      Edit cover
+    </button>
+  </div>
+  <div class="hero-body">
+    <div class="hero-avatar-wrap">
+      <div class="hero-avatar">
+        {{ user['first_name'][0].upper() }}{{ user['last_name'][0].upper() }}
+        <div class="hero-avatar-badge"></div>
+      </div>
+      <div class="hero-avatar-edit">
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.5"
+        >
+          <path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7" />
+          <path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z" />
+        </svg>
+      </div>
+    </div>
+    <div class="hero-info">
+      <div class="hero-name">
+        {{ user['first_name'] }} {{ user['last_name'] }}
+        <div class="hero-verified">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="3"
+          >
+            <polyline points="20 6 9 17 4 12" />
+          </svg>
+        </div>
+      </div>
+      <div class="hero-role-tag">
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+        >
+          <path d="M12 14l9-5-9-5-9 5 9 5z" />
+        </svg>
+        {{ user['role'] }}
+      </div>
+      <div class="hero-meta">
+        <div class="hero-meta-item">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+          >
+            <path d="M12 14l9-5-9-5-9 5 9 5z" />
+            <path
+              d="M12 14l6.16-3.422A12.083 12.083 0 0119.44 20.5 11.952 11.952 0 0112 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z"
+            />
+          </svg>
+          Université Ferhat Abbas, Sétif 1
+        </div>
+        <div class="hero-meta-item">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+          >
+            <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z" />
+            <circle cx="12" cy="10" r="3" />
+          </svg>
+          Sétif, Algeria
+        </div>
+        <div class="hero-meta-item">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+          >
+            <rect x="3" y="4" width="18" height="18" rx="2" />
+            <line x1="16" y1="2" x2="16" y2="6" />
+            <line x1="8" y1="2" x2="8" y2="6" />
+            <line x1="3" y1="10" x2="21" y2="10" />
+          </svg>
+          Joined {{ user['created_at'].strftime('%B %Y') if user['created_at']
+          else 'Recently' }}
+        </div>
+      </div>
+    </div>
+    <div class="hero-stats">
+      <div class="hstat">
+        <div class="hstat-num">{{ profile_stats.applications }}</div>
+        <div class="hstat-lbl">Applications</div>
+      </div>
+      <div class="hstat">
+        <div class="hstat-num">{{ profile_stats.accepted }}</div>
+        <div class="hstat-lbl">Internship</div>
+      </div>
+      <div class="hstat">
+        <div class="hstat-num">{{ profile_stats.skills }}</div>
+        <div class="hstat-lbl">Skills</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TABS -->
+<div class="profile-tabs">
+  <button class="ptab active" onclick="switchTab(this, 'overview')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <rect x="3" y="3" width="7" height="7" rx="1" />
+      <rect x="14" y="3" width="7" height="7" rx="1" />
+      <rect x="3" y="14" width="7" height="7" rx="1" />
+      <rect x="14" y="14" width="7" height="7" rx="1" />
+    </svg>
+    Overview
+  </button>
+  <button class="ptab" onclick="switchTab(this, 'applications')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z" />
+      <polyline points="14 2 14 8 20 8" />
+    </svg>
+    Applications
+  </button>
+  <button class="ptab" onclick="switchTab(this, 'documents')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <path d="M13 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V9z" />
+      <polyline points="13 2 13 9 20 9" />
+    </svg>
+    Documents
+  </button>
+</div>
+
+<!-- OVERVIEW TAB -->
+<div id="tab-overview" class="tab-content">
+  <div class="profile-grid">
+    <!-- LEFT COLUMN -->
+    <div style="display: flex; flex-direction: column; gap: 1.4rem">
+      <!-- About -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <circle cx="12" cy="12" r="10" />
+              <line x1="12" y1="8" x2="12" y2="12" />
+              <line x1="12" y1="16" x2="12.01" y2="16" />
+            </svg>
+            About Me
+          </div>
+          <button class="card-edit" onclick="openModal()">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7" />
+              <path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z" />
+            </svg>
+            Edit
+          </button>
+        </div>
+        <div class="card-body">
+          <p class="about-text">
+            {{ user['bio'] if user['bio'] else 'No bio added yet. Click edit to
+            add your professional summary.' }}
+          </p>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <path d="M22 12h-4l-3 9L9 3l-3 9H2" />
+            </svg>
+            Skills
+          </div>
+          <button class="card-edit" onclick="openSkillModal()">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <line x1="12" y1="5" x2="12" y2="19" />
+              <line x1="5" y1="12" x2="19" y2="12" />
+            </svg>
+            Add
+          </button>
+        </div>
+        <div class="card-body">
+          <div class="skills-tags">
+            {% for skill in skills %}
+            <span class="skill-pill">
+              {{ skill.skill_name }}
+              <form
+                action="{{ url_for('delete_skill', skill_id=skill.id) }}"
+                method="POST"
+                style="display: inline"
+              >
+                <button type="submit" class="skill-delete-btn" title="Remove">
+                  &times;
+                </button>
+              </form>
+            </span>
+            {% else %}
+            <p style="color: gray; font-size: 0.8rem">No skills added yet.</p>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+
+      <div
+        id="skillModal"
+        class="modal"
+        style="
+          display: none;
+          position: fixed;
+          z-index: 1000;
+          left: 0;
+          top: 0;
+          width: 100%;
+          height: 100%;
+          background: rgba(0, 0, 0, 0.4);
+        "
+      >
+        <div
+          style="
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            margin: 15% auto;
+            padding: 20px;
+            border-radius: 16px;
+            width: 50%;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            color: white;
+          "
+        >
+          <h3 style="color: white; margin: 0 0 14px">Add New Skill</h3>
+          <form action="{{ url_for('add_skill') }}" method="POST">
+            <input
+              type="text"
+              name="skill_name"
+              placeholder="e.g. Python, Flask"
+              required
+              style="
+                width: 100%;
+                margin: 15px 0;
+                padding: 10px;
+                border-radius: 8px;
+                background: rgba(255, 255, 255, 0.06);
+                color: white;
+                border: 1px solid rgba(255, 255, 255, 0.1);
+                box-sizing: border-box;
+                font-size: 0.9rem;
+              "
+            />
+            <div style="display: flex; justify-content: flex-end; gap: 10px">
+              <button
+                type="button"
+                onclick="closeSkillModal()"
+                class="btn-ghost"
+              >
+                Cancel
+              </button>
+              <button type="submit" class="btn-solid">Add</button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <script>
+        function openSkillModal() {
+          document.getElementById("skillModal").style.display = "block";
+        }
+        function closeSkillModal() {
+          document.getElementById("skillModal").style.display = "none";
+        }
+      </script>
+
+      <!-- Experience / Timeline -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <rect x="2" y="7" width="20" height="14" rx="2" />
+              <path d="M16 7V5a2 2 0 00-2 2h-4a2 2 0 00-2 2v2" />
+            </svg>
+            Experience
+          </div>
+          <button class="card-edit" onclick="openExpModal()">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <line x1="12" y1="5" x2="12" y2="19" />
+              <line x1="5" y1="12" x2="19" y2="12" />
+            </svg>
+            Add
+          </button>
+        </div>
+
+        <div class="card-body">
+          <div class="timeline">
+            {% for exp in experiences %}
+            <div class="tl-item">
+              <div class="tl-left">
+                <div class="tl-dot">
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                  >
+                    <rect x="2" y="7" width="20" height="14" rx="2" />
+                    <path d="M16 7V5a2 2 0 00-2 2h-4a2 2 0 00-2 2v2" />
+                  </svg>
+                </div>
+                {% if not loop.last %}
+                <div class="tl-line"></div>
+                {% endif %}
+              </div>
+              <div class="tl-right">
+                <div class="tl-company">{{ exp.company }}</div>
+                <div class="tl-role">{{ exp.role }}</div>
+                <div class="tl-date">
+                  {{ exp.start_date }} – {{ exp.end_date }}
+                </div>
+                <div class="tl-desc">{{ exp.description }}</div>
+                <form
+                  action="{{ url_for('delete_experience', exp_id=exp.id) }}"
+                  method="POST"
+                >
+                  <button
+                    type="submit"
+                    style="
+                      background: none;
+                      border: none;
+                      color: #ff4d4d;
+                      cursor: pointer;
+                      font-size: 0.7rem;
+                      padding: 0;
+                      margin-top: 5px;
+                    "
+                  >
+                    Remove
+                  </button>
+                </form>
+              </div>
+            </div>
+            {% else %}
+            <div
+              style="
+                text-align: center;
+                padding: 40px 20px;
+                border: 2px dashed var(--border-color);
+                border-radius: 12px;
+                background: rgba(255, 255, 255, 0.02);
+                margin: 10px 0;
+              "
+            >
+              <div
+                style="
+                  background: var(--bg-body);
+                  width: 50px;
+                  height: 50px;
+                  border-radius: 50%;
+                  display: flex;
+                  align-items: center;
+                  justify-content: center;
+                  margin: 0 auto 15px;
+                "
+              >
+                <svg
+                  width="24"
+                  height="24"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="var(--text-muted)"
+                  stroke-width="2"
+                >
+                  <rect x="2" y="7" width="20" height="14" rx="2" />
+                  <path d="M16 7V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v2" />
+                </svg>
+              </div>
+              <h5 style="color: var(--text-main); margin-bottom: 8px">
+                No Experience Added
+              </h5>
+              <p
+                style="
+                  color: var(--text-muted);
+                  font-size: 0.8rem;
+                  margin-bottom: 20px;
+                "
+              >
+                Add your internships or academic projects to complete your
+                profile.
+              </p>
+              <button
+                type="button"
+                class="btn-solid"
+                onclick="openExpModal()"
+                style="padding: 6px 15px; font-size: 0.75rem"
+              >
+                Add First Experience
+              </button>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+
+      <div
+        id="expModal"
+        class="modal"
+        style="
+          display: none;
+          position: fixed;
+          z-index: 1000;
+          left: 0;
+          top: 0;
+          width: 100%;
+          height: 100%;
+          background: rgba(0, 0, 0, 0.4);
+        "
+      >
+        <div
+          style="
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            margin: 10% auto;
+            padding: 20px;
+            border-radius: 16px;
+            width: 450px;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            color: white;
+          "
+        >
+          <h4 style="color: white; margin: 0 0 14px">Add Experience</h4>
+          <form action="{{ url_for('add_experience') }}" method="POST">
+            <input
+              type="text"
+              name="company"
+              placeholder="Company Name"
+              required
+              class="modal-input"
+            />
+            <input
+              type="text"
+              name="role"
+              placeholder="Role (e.g. Backend Intern)"
+              required
+              class="modal-input"
+            />
+            <div style="display: flex; gap: 10px">
+              <input
+                type="text"
+                name="start_date"
+                placeholder="Start (e.g. Jul 2024)"
+                class="modal-input"
+              />
+              <input
+                type="text"
+                name="end_date"
+                placeholder="End (e.g. Sep 2024)"
+                class="modal-input"
+              />
+            </div>
+            <textarea
+              name="description"
+              placeholder="Short description of your tasks"
+              class="modal-input"
+              style="height: 80px"
+            ></textarea>
+            <div style="display: flex; justify-content: flex-end; gap: 10px">
+              <button type="button" onclick="closeExpModal()" class="btn-ghost">
+                Cancel
+              </button>
+              <button type="submit" class="btn-solid">Add Experience</button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <script>
+        function openExpModal() {
+          document.getElementById("expModal").style.display = "block";
+        }
+        function closeExpModal() {
+          document.getElementById("expModal").style.display = "none";
+        }
+      </script>
+
+      <style>
+        .modal-input {
+          width: 100%;
+          padding: 10px;
+          margin: 8px 0;
+          border-radius: 8px;
+          background: rgba(255, 255, 255, 0.06);
+          color: white;
+          border: 1px solid rgba(255, 255, 255, 0.1);
+          box-sizing: border-box;
+        }
+        .modal-input::placeholder {
+          color: rgba(255, 255, 255, 0.4);
+        }
+      </style>
+    </div>
+    <!-- /left col -->
+
+    <!-- RIGHT COLUMN -->
+    <div style="display: flex; flex-direction: column; gap: 1.4rem">
+      <!-- Profile Completion -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <path d="M22 11.08V12a10 10 0 11-5.93-9.14" />
+              <polyline points="22 4 12 14.01 9 11.01" />
+            </svg>
+            Profile Strength
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="completion-ring-wrap">
+            <svg class="ring-svg" viewBox="0 0 100 100">
+              <defs>
+                <linearGradient
+                  id="ringGrad"
+                  x1="0%"
+                  y1="0%"
+                  x2="100%"
+                  y2="100%"
+                >
+                  <stop offset="0%" stop-color="#4a7c59" />
+                  <stop offset="100%" stop-color="#b5835a" />
+                </linearGradient>
+              </defs>
+              <circle class="ring-track" cx="50" cy="50" r="40" />
+              <circle class="ring-fill" cx="50" cy="50" r="40" style="stroke-dashoffset: {{ 251 - (251 * completion.percent / 100) }}" />
+              <text
+                class="ring-pct"
+                x="50"
+                y="47"
+                text-anchor="middle"
+                dominant-baseline="middle"
+              >
+                {{ completion.percent }}%
+              </text>
+              <text class="ring-label" x="50" y="60" text-anchor="middle">
+                Complete
+              </text>
+            </svg>
+          </div>
+          <div class="completion-items">
+            {% for task in completion.tasks %}
+            <div class="comp-row">
+              <div class="comp-check {{ 'done' if task.done else 'todo' }}">
+                {% if task.done %}
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+                  <polyline points="20 6 9 17 4 12" />
+                </svg>
+                {% endif %}
+              </div>
+              <span class="comp-text {{ 'done' if task.done else '' }}">{{ task.text }}</span>
+              <span class="comp-pts">+{{ task.pts }}pts</span>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+
+      <!-- Personal Info -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2" />
+              <circle cx="12" cy="7" r="4" />
+            </svg>
+            Personal Info
+          </div>
+          <button class="card-edit">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7" />
+              <path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z" />
+            </svg>
+            Edit
+          </button>
+        </div>
+        <div class="card-body">
+          <div class="info-list">
+            <div class="info-row">
+              <div class="info-icon">
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                >
+                  <path
+                    d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"
+                  />
+                  <polyline points="22,6 12,13 2,6" />
+                </svg>
+              </div>
+              <div>
+                <div class="info-label">Email</div>
+                <div class="info-value">john.doe@univ-setif.dz</div>
+              </div>
+            </div>
+            <div class="info-row">
+              <div class="info-icon">
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                >
+                  <path
+                    d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.81a19.79 19.79 0 01-3.07-8.68A2 2 0 012 .84h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.09 8.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7a2 2 0 011.72 2.02z"
+                  />
+                </svg>
+              </div>
+              <div>
+                <div class="info-label">Phone</div>
+                <div class="info-value">+213 555 123 456</div>
+              </div>
+            </div>
+            <div class="info-row">
+              <div class="info-icon">
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                >
+                  <path d="M22 10v6M2 10l10-5 10 5-10 5z" />
+                </svg>
+              </div>
+              <div>
+                <div class="info-label">Speciality</div>
+                <div class="info-value">Computer Science — M2</div>
+              </div>
+            </div>
+            <div class="info-row">
+              <div class="info-icon">
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                >
+                  <rect x="3" y="4" width="18" height="18" rx="2" />
+                  <line x1="16" y1="2" x2="16" y2="6" />
+                  <line x1="8" y1="2" x2="8" y2="6" />
+                  <line x1="3" y1="10" x2="21" y2="10" />
+                </svg>
+              </div>
+              <div>
+                <div class="info-label">Graduation Year</div>
+                <div class="info-value">June 2025</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recent Activity -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
+            </svg>
+            Recent Activity
+          </div>
+        </div>
+        <div class="card-body" style="padding-top: 0.4rem">
+          <div class="activity-list">
+            {% for app in applications[:4] %} {# عرض آخر 4 نشاطات فقط #}
+            <div class="act-item">
+              <div
+                class="act-icon {% if app.status == 'Accepted' %}green{% elif app.status == 'Rejected' %}red{% else %}blue{% endif %}"
+              >
+                {% if app.status == 'Accepted' %}
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                >
+                  <path d="M22 11.08V12a10 10 0 11-5.93-9.14" />
+                  <polyline points="22 4 12 14.01 9 11.01" />
+                </svg>
+                {% else %}
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                >
+                  <circle cx="11" cy="11" r="8" />
+                  <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                </svg>
+                {% endif %}
+              </div>
+
+              <div class="act-body">
+                <div class="act-text">
+                  Applied to <strong>{{ app.company_name }}</strong> — {{
+                  app.title }} {% if app.status != 'Pending' %} is
+                  <strong
+                    style="color:{% if app.status == 'Accepted' %}var(--teal){% else %}var(--red){% endif %}"
+                    >{{ app.status.lower() }}</strong
+                  >
+                  {% endif %}
+                </div>
+                <div class="act-time">
+                  {{ app.applied_at.strftime('%Y-%m-%d') }}
+                </div>
+              </div>
+            </div>
+            {% else %}
+            <div
+              class="empty-state"
+              style="
+                padding: 1rem;
+                text-align: center;
+                color: var(--text-muted);
+              "
+            >
+              No recent activity to show.
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- /right col -->
+  </div>
+</div>
+<!-- /overview tab -->
+
+<!-- APPLICATIONS TAB (hidden) -->
+<div id="tab-applications" class="tab-content" style="display: none">
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+        >
+          <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z" />
+          <polyline points="14 2 14 8 20 8" />
+        </svg>
+        My Applications
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="app-list">
+        {% for app in applications %}
+        <div class="app-item">
+          <div class="app-company-logo">{{ app.company_name[:2].upper() }}</div>
+
+          <div class="app-info">
+            <div class="app-title">{{ app.title }}</div>
+            <div class="app-company">{{ app.company_name }}</div>
+            <div class="app-date">
+              Applied {{ app.applied_at.strftime('%b %d, %Y') }}
+            </div>
+          </div>
+
+          <span class="status-badge {{ app.status.lower() }}">
+            {{ app.status }}
+          </span>
+        </div>
+        {% else %}
+        <div
+          class="empty-state"
+          style="text-align: center; padding: 2rem; color: var(--text-muted)"
+        >
+          <p>You haven't applied to any internships yet.</p>
+          <a
+            href="{{ url_for('offers') }}"
+            style="color: var(--gold); text-decoration: none; font-weight: 600"
+            >Browse Offers</a
+          >
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- DOCUMENTS TAB (hidden) -->
+<div id="tab-documents" class="tab-content" style="display: none">
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+        >
+          <path d="M13 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V9z" />
+          <polyline points="13 2 13 9 20 9" />
+        </svg>
+        My Documents
+      </div>
+      <form
+        action="{{ url_for('upload_document') }}"
+        method="POST"
+        enctype="multipart/form-data"
+        id="uploadForm"
+        style="display: inline"
+      >
+        <input
+          type="file"
+          name="file"
+          id="fileInput"
+          style="display: none"
+          onchange="document.getElementById('uploadForm').submit()"
+        />
+        <button
+          type="button"
+          class="btn-solid"
+          style="padding: 0.4rem 1rem; font-size: 0.74rem"
+          onclick="document.getElementById('fileInput').click()"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+          >
+            <line x1="12" y1="5" x2="12" y2="19" />
+            <line x1="5" y1="12" x2="19" y2="12" />
+          </svg>
+          Upload Document
+        </button>
+      </form>
+    </div>
+    <div class="card-body">
+      <div class="docs-list">
+        {% for doc in documents %}
+        <div class="doc-item">
+          <div class="doc-icon pdf">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z" />
+              <polyline points="14 2 14 8 20 8" />
+            </svg>
+          </div>
+          <div class="doc-info">
+            <div class="doc-name">{{ doc.file_name }}</div>
+            <div class="doc-meta">
+              {{ doc.file_type }} · {{ doc.file_size }} · Uploaded {{
+              doc.uploaded_at.strftime('%b %d, %Y') }}
+            </div>
+          </div>
+          <div class="doc-actions">
+            <a
+              href="{{ url_for('static', filename='uploads/' + doc.file_path) }}"
+              target="_blank"
+              class="doc-btn"
+              ><svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+              >
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                <circle cx="12" cy="12" r="3" /></svg
+            ></a>
+            <form
+              action="{{ url_for('delete_document', doc_id=doc.id) }}"
+              method="POST"
+              style="display: inline"
+            >
+              <button
+                type="submit"
+                class="doc-btn"
+                style="border: none; background: none; cursor: pointer"
+              >
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                >
+                  <polyline points="3 6 5 6 21 6" />
+                  <path
+                    d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a1 1 0 011-1h4a1 1 0 011 1v2"
+                  />
+                </svg>
+              </button>
+            </form>
+          </div>
+        </div>
+        {% else %}
+        <p style="text-align: center; color: gray; padding: 20px">
+          No documents uploaded yet.
+        </p>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<div
+  id="editBioModal"
+  class="modal"
+  style="
+    display: none;
+    position: fixed;
+    z-index: 1000;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.4);
+  "
+>
+  <div
+    style="
+      background: rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+
+      margin: 15% auto;
+      padding: 20px;
+      border-radius: 16px;
+      width: 50%;
+
+      border: 1px solid rgba(255, 255, 255, 0.15);
+
+      color: white;
+    "
+  >
+    <h3 style="color: white">Edit About Me</h3>
+
+    <form action="{{ url_for('update_bio') }}" method="POST">
+      <textarea
+        name="bio"
+        style="
+          width: 100%;
+          height: 150px;
+          margin: 15px 0;
+          padding: 10px;
+          border-radius: 8px;
+
+          background: rgba(255, 255, 255, 0.06);
+          color: white;
+
+          border: 1px solid rgba(255, 255, 255, 0.1);
+        "
+      >
+            {{ user['bio'] }}
+            </textarea
+      >
+
+      <div style="display: flex; justify-content: flex-end; gap: 10px">
+        <button type="button" onclick="closeModal()" class="btn-ghost">
+          Cancel
+        </button>
+
+        <button type="submit" class="btn-solid">Save Changes</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+  function openModal() {
+    document.getElementById("editBioModal").style.display = "block";
+  }
+  function closeModal() {
+    document.getElementById("editBioModal").style.display = "none";
+  }
+</script>
+
+{% endblock %}

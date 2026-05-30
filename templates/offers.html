@@ -1,0 +1,616 @@
+{% extends "base.html" %} {% block content %}
+
+<!-- ══ TOPBAR ══ -->
+<div class="topbar">
+  <div class="topbar-left">
+    <h1>Browse <span>Offers</span></h1>
+    <p>Discover internship opportunities that match your profile</p>
+  </div>
+  <div class="topbar-actions">
+    <button class="btn-ghost">
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+      >
+        <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3" />
+      </svg>
+      Advanced Filter
+    </button>
+    <button class="btn-solid">
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+      >
+        <path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9" />
+        <path d="M13.73 21a2 2 0 01-3.46 0" />
+      </svg>
+      Set Alert
+    </button>
+  </div>
+</div>
+
+<!-- ══ HERO BANNER ══ -->
+<div class="hero-banner">
+  <div class="hero-text">
+    <h2>Find your next<br /><em>internship</em> opportunity</h2>
+    <p>
+      {{ total_active }}+ active offers from top Algerian companies. Your career
+      starts with the right placement.
+    </p>
+  </div>
+  <div class="hero-stats">
+    <div class="hst">
+      <div class="hst-num">{{ total_active }}<sub>+</sub></div>
+      <div class="hst-lbl">Active Offers</div>
+    </div>
+    <div class="hst">
+      <div class="hst-num">{{ domain_stats | length }}</div>
+      <div class="hst-lbl">Domains</div>
+    </div>
+    <div class="hst">
+      <div class="hst-num">{{ locations | length }}</div>
+      <div class="hst-lbl">Cities</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ SEARCH + FILTERS ══ -->
+<form method="GET" action="/offers" id="filterForm">
+  <div class="search-bar">
+    <div class="search-input-wrap">
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+      >
+        <circle cx="11" cy="11" r="8" />
+        <line x1="21" y1="21" x2="16.65" y2="16.65" />
+      </svg>
+      <input
+        type="text"
+        name="search"
+        class="search-input"
+        value="{{ search }}"
+        placeholder="Search by title, company, or keyword…"
+      />
+    </div>
+
+    <select name="location" class="filter-select" onchange="this.form.submit()">
+      <option value="">All Locations</option>
+      {% for loc in locations %}
+      <option
+        value="{{ loc }}"
+        {% if sel_location == "loc" %}selected{% endif %}
+      >
+        {{ loc }}
+      </option>
+      {% endfor %}
+    </select>
+
+    <select name="duration" class="filter-select" onchange="this.form.submit()">
+      <option value="">Any Duration</option>
+      <option value="2" {% if sel_duration == "2" %}selected{% endif %}>
+        2 months
+      </option>
+      <option value="3" {% if sel_duration == "3" %}selected{% endif %}>
+        3 months
+      </option>
+      <option value="4" {% if sel_duration == "4" %}selected{% endif %}>
+        4 months
+      </option>
+      <option value="6" {% if sel_duration == "6" %}selected{% endif %}>
+        6 months
+      </option>
+    </select>
+
+    <select name="domain" class="filter-select" onchange="this.form.submit()">
+      <option value="">All Domains</option>
+      {% for d in domains %}
+      <option value="{{ d }}" {% if sel_d =="d" %}selected{% endif %}>
+        {{ d }}
+      </option>
+      {% endfor %}
+    </select>
+
+    <input type="hidden" name="sort" value="{{ sel_sort }}" />
+
+    <div class="view-toggles">
+      <div
+        class="view-btn active"
+        onclick="setView('grid', this)"
+        title="Grid view"
+      >
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+        >
+          <rect x="3" y="3" width="7" height="7" rx="1" />
+          <rect x="14" y="3" width="7" height="7" rx="1" />
+          <rect x="3" y="14" width="7" height="7" rx="1" />
+          <rect x="14" y="14" width="7" height="7" rx="1" />
+        </svg>
+      </div>
+      <div class="view-btn" onclick="setView('list', this)" title="List view">
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+        >
+          <line x1="8" y1="6" x2="21" y2="6" />
+          <line x1="8" y1="12" x2="21" y2="12" />
+          <line x1="8" y1="18" x2="21" y2="18" />
+          <line x1="3" y1="6" x2="3.01" y2="6" />
+          <line x1="3" y1="12" x2="3.01" y2="12" />
+          <line x1="3" y1="18" x2="3.01" y2="18" />
+        </svg>
+      </div>
+    </div>
+  </div>
+</form>
+
+<!-- ══ FILTER CHIPS ══ -->
+<div class="filter-chips">
+  <span class="chips-label">Filter:</span>
+  <a href="/offers" class="chip {% if not sel_domain %}active{% endif %}"
+    >All</a
+  >
+  {% for ds in domain_stats %}
+  <a
+    href="/offers?domain={{ ds.domain | urlencode }}&sort={{ sel_sort }}"
+    class="chip {% if sel_domain == ds.domain %}active{% endif %}"
+  >
+    {{ ds.domain }}
+  </a>
+  {% endfor %}
+</div>
+
+<!-- ══ CONTENT LAYOUT ══ -->
+<div class="content-layout">
+  <!-- ══ LEFT: OFFERS ══ -->
+  <div>
+    <div class="results-row">
+      <span class="results-count">
+        Showing <strong>{{ offers | length }}</strong> of
+        <strong>{{ total }}</strong> offers
+      </span>
+      <form method="GET" action="/offers" style="display: inline">
+        <input type="hidden" name="search" value="{{ search }}" />
+        <input type="hidden" name="location" value="{{ sel_location }}" />
+        <input type="hidden" name="duration" value="{{ sel_duration }}" />
+        <input type="hidden" name="domain" value="{{ sel_domain }}" />
+        <select name="sort" class="sort-select" onchange="this.form.submit()">
+          <option
+            value="recent" {% if sel_sort =="recent" %}selected{% endif %}
+          >
+            Sort: Most Recent
+          </option>
+          <option
+            value="deadline" {% if sel_sort =="deadline" %}selected{% endif %}
+          >
+            Sort: Deadline Soon
+          </option>
+          <option
+            value="stipend" {% if sel_sort =="stipend" %}selected{% endif %}
+          >
+            Sort: Stipend ↑
+          </option>
+        </select>
+      </form>
+    </div>
+
+    <!-- ══ OFFERS GRID ══ -->
+    <div class="offers-grid" id="offersGrid">
+      {% if offers %} {% for offer in offers %}
+
+      <div class="offer-card {% if offer.is_featured %}featured{% endif %}">
+        <!-- Badge -->
+        {% if offer.is_featured %}
+        <span class="card-featured-badge">⭐ Featured</span>
+        {% elif offer.days_left <= 7 %}
+        <span class="card-new-badge">Closing Soon</span>
+        {% endif %}
+
+        <!-- Top -->
+        <div class="offer-card-top">
+          <div
+            class="company-logo"
+            style="background:{{ offer.logo_gradient }};"
+          >
+            {{ offer.company_logo }}
+          </div>
+          <div class="offer-header">
+            <div class="offer-company">{{ offer.company_name }}</div>
+            <div class="offer-title">{{ offer.title }}</div>
+            <span class="offer-domain">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+              >
+                <rect x="2" y="3" width="20" height="14" rx="2" />
+                <line x1="8" y1="21" x2="16" y2="21" />
+                <line x1="12" y1="17" x2="12" y2="21" />
+              </svg>
+              {{ offer.domain }}
+            </span>
+          </div>
+        </div>
+
+        <!-- Body -->
+        <div class="offer-card-body">
+          <div class="offer-meta-grid">
+            <div class="offer-meta-item">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+              >
+                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z" />
+                <circle cx="12" cy="10" r="3" />
+              </svg>
+              <span>{{ offer.location }}</span>
+            </div>
+
+            <div class="offer-meta-item">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+              >
+                <circle cx="12" cy="12" r="10" />
+                <polyline points="12 6 12 12 16 14" />
+              </svg>
+              <strong>{{ offer.duration }}</strong>
+            </div>
+
+            <div class="offer-meta-item">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+              >
+                <line x1="12" y1="1" x2="12" y2="23" />
+                <path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6" />
+              </svg>
+              {% if offer.stipend %}
+              <strong>{{ offer.stipend }}</strong>
+              {% else %}
+              <span>Unpaid</span>
+              {% endif %}
+            </div>
+
+            <div class="offer-meta-item">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+              >
+                <path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2" />
+                <circle cx="9" cy="7" r="4" />
+              </svg>
+              <span
+                >{{ offer.slots }} slot{% if offer.slots != 1 %}s{% endif
+                %}</span
+              >
+            </div>
+          </div>
+
+          <!-- Skills -->
+          <div class="offer-skills">
+            {% for skill in offer.skills_list[:3] %}
+            <span class="skill-pill">{{ skill }}</span>
+            {% endfor %} {% if offer.skills_list | length > 3 %}
+            <span class="skill-pill more"
+              >+{{ offer.skills_list | length - 3 }} more</span
+            >
+            {% endif %}
+          </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="offer-card-footer">
+          {% if offer.days_left <= 5 %}
+          <div class="offer-deadline urgent">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <circle cx="12" cy="12" r="10" />
+              <polyline points="12 6 12 12 16 14" />
+            </svg>
+            Closes in {{ offer.days_left }} day{% if offer.days_left != 1 %}s{%
+            endif %}
+          </div>
+          {% else %}
+          <div class="offer-deadline">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <rect x="3" y="4" width="18" height="18" rx="2" />
+              <line x1="16" y1="2" x2="16" y2="6" />
+              <line x1="8" y1="2" x2="8" y2="6" />
+              <line x1="3" y1="10" x2="21" y2="10" />
+            </svg>
+            {{ offer.days_left }} days left
+          </div>
+          {% endif %}
+
+          <div style="display: flex; gap: 0.4rem; align-items: center">
+            <!-- زر الحفظ: نموذجان حسب حالة العرض -->
+            {% if offer.is_saved %}
+            <form action="{{ url_for('unsave_offer', offer_id=offer.id) }}" method="POST">
+              <button type="submit" class="btn-save saved" title="Remove from saved">
+                <svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2">
+                  <path d="M19 21l-7-5-7 5V5a2 2 0 012-2h10a2 2 0 012 2z" />
+                </svg>
+              </button>
+            </form>
+            {% else %}
+            <form action="{{ url_for('save_offer', offer_id=offer.id) }}" method="POST">
+              <button type="submit" class="btn-save" title="Save offer">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M19 21l-7-5-7 5V5a2 2 0 012-2h10a2 2 0 012 2z" />
+                </svg>
+              </button>
+            </form>
+            {% endif %}
+
+            <!-- زر التفاصيل -->
+            <a href="{{ url_for('offer_detail', offer_id=offer.id) }}"
+               class="btn-apply" style="background:var(--fog);color:var(--ink)">Details</a>
+
+            <!-- زر التقديم: يتغيّر لو سبق التقديم -->
+            {% if offer.is_applied %}
+            <span class="btn-apply" style="background:var(--fog);color:var(--muted);cursor:default">✓ Applied</span>
+            {% else %}
+            <a href="{{ url_for('apply', offer_id=offer.id) }}" class="btn-apply">Apply Now</a>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+      <!-- /offer-card -->
+      {% endfor %} {% else %}
+      <!-- No Results -->
+      <div
+        style="
+          grid-column: 1/-1;
+          text-align: center;
+          padding: 3rem 1rem;
+          color: var(--muted);
+        "
+      >
+        <svg
+          style="width: 48px; height: 48px; margin-bottom: 1rem; opacity: 0.4"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.5"
+        >
+          <circle cx="11" cy="11" r="8" />
+          <line x1="21" y1="21" x2="16.65" y2="16.65" />
+        </svg>
+        <div
+          style="
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--ink);
+            margin-bottom: 0.4rem;
+          "
+        >
+          No offers found
+        </div>
+        <div style="font-size: 0.82rem">
+          Try adjusting your filters or search term.
+        </div>
+        <a
+          href="/offers"
+          style="
+            display: inline-block;
+            margin-top: 1rem;
+            color: var(--teal);
+            font-weight: 600;
+            font-size: 0.82rem;
+          "
+        >
+          Clear all filters →
+        </a>
+      </div>
+      {% endif %}
+    </div>
+    <!-- /offers-grid -->
+
+    <!-- ══ PAGINATION ══ -->
+    {% if total_pages > 1 %}
+    <div class="pagination">
+      {% if page > 1 %}
+      <a
+        href="/offers?search={{ search }}&location={{ sel_location }}&duration={{ sel_duration }}&domain={{ sel_domain }}&sort={{ sel_sort }}&page={{ page - 1 }}"
+        class="page-btn"
+      >
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+        >
+          <polyline points="15 18 9 12 15 6" />
+        </svg>
+      </a>
+      {% else %}
+      <div class="page-btn" style="opacity: 0.3; pointer-events: none">
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+        >
+          <polyline points="15 18 9 12 15 6" />
+        </svg>
+      </div>
+      {% endif %} {% for p in range(1, total_pages + 1) %} {% if p == page %}
+      <div class="page-btn active">{{ p }}</div>
+      {% elif p <= 2 or p >= total_pages - 1 or (p >= page - 1 and p <= page +
+      1) %}
+      <a
+        href="/offers?search={{ search }}&location={{ sel_location }}&duration={{ sel_duration }}&domain={{ sel_domain }}&sort={{ sel_sort }}&page={{ p }}"
+        class="page-btn"
+        >{{ p }}</a
+      >
+      {% elif p == 3 and page > 4 %}
+      <span style="color: var(--muted); padding: 0 0.3rem">…</span>
+      {% elif p == total_pages - 2 and page < total_pages - 3 %}
+      <span style="color: var(--muted); padding: 0 0.3rem">…</span>
+      {% endif %} {% endfor %} {% if page < total_pages %}
+      <a
+        href="/offers?search={{ search }}&location={{ sel_location }}&duration={{ sel_duration }}&domain={{ sel_domain }}&sort={{ sel_sort }}&page={{ page + 1 }}"
+        class="page-btn"
+      >
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+        >
+          <polyline points="9 18 15 12 9 6" />
+        </svg>
+      </a>
+      {% else %}
+      <div class="page-btn" style="opacity: 0.3; pointer-events: none">
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+        >
+          <polyline points="9 18 15 12 9 6" />
+        </svg>
+      </div>
+      {% endif %}
+    </div>
+    {% endif %}
+  </div>
+  <!-- /left col -->
+
+  <!-- ══ RIGHT PANEL ══ -->
+  <div class="right-panel">
+    <!-- Mini stats -->
+    <div class="stats-row">
+      <div class="stat-mini">
+        <div class="stat-mini-icon">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+          >
+            <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z" />
+          </svg>
+        </div>
+        <div class="stat-mini-num">0</div>
+        <div class="stat-mini-lbl">Applied</div>
+      </div>
+      <div class="stat-mini">
+        <div class="stat-mini-icon gold-icon">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+          >
+            <path d="M19 21l-7-5-7 5V5a2 2 0 012-2h10a2 2 0 012 2z" />
+          </svg>
+        </div>
+        <div class="stat-mini-num">0</div>
+        <div class="stat-mini-lbl">Saved</div>
+      </div>
+    </div>
+
+    <!-- Browse by Domain -->
+    <div class="rpanel-card">
+      <div class="rpanel-header">
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+        >
+          <circle cx="12" cy="12" r="10" />
+          <line x1="2" y1="12" x2="22" y2="12" />
+          <path
+            d="M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z"
+          />
+        </svg>
+        <span class="rpanel-header-title">Browse by Domain</span>
+      </div>
+      <div class="rpanel-body" style="padding: 0.7rem 0.9rem">
+        <div class="domain-list">
+          <a
+            href="/offers"
+            class="domain-row {% if not sel_domain %}active{% endif %}"
+            style="text-decoration: none; color: inherit"
+          >
+            <span class="domain-dot" style="background: var(--teal)"></span>
+            <span class="domain-name">All Domains</span>
+            <span class="domain-count">{{ total_active }}</span>
+          </a>
+
+          {% for ds in domain_stats %}
+          <a
+            href="/offers?domain={{ ds.domain | urlencode }}"
+            class="domain-row {% if sel_domain == ds.domain %}active{% endif %}"
+            style="text-decoration: none; color: inherit"
+          >
+            <span class="domain-dot" style="background: var(--gold)"></span>
+            <span class="domain-name">{{ ds.domain }}</span>
+            <span class="domain-count">{{ ds.cnt }}</span>
+          </a>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+
+    <!-- Tip -->
+    <div class="tip-card">
+      <div class="tip-icon">
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+        >
+          <polygon
+            points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"
+          />
+        </svg>
+      </div>
+      <div class="tip-title">Complete your profile</div>
+      <div class="tip-text">
+        Profiles with a CV and 5+ skills receive 3× more views from recruiters.
+        Add your skills now to unlock the best matches.
+      </div>
+      <a href="/profile" class="tip-btn">Complete Profile →</a>
+    </div>
+  </div>
+  <!-- /right-panel -->
+</div>
+<!-- /content-layout -->
+
+{% endblock %}

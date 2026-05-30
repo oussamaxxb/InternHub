@@ -1,0 +1,4 @@
+--  بيانات الدخول التجريبية (كل كلمات المرور = 123456):
+--    طالب  : sara@student.com
+--    شركة  : nadia@techcorp.com
+--    أدمن  : admin@internhub.com

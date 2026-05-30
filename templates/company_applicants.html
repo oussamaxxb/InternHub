@@ -1,0 +1,308 @@
+{% extends "base.html" %} {% block content %}
+
+<div class="topbar">
+  <div class="topbar-left">
+    <h1>Applicants</h1>
+    <p>Review and manage applications to your offers</p>
+  </div>
+</div>
+
+<!-- ══ تبويبات الفلترة حسب الحالة ══ -->
+<div class="filter-tabs">
+  {% set tabs = [
+    ('all','All'), ('submitted','New'), ('reviewed','Reviewed'),
+    ('interview','Interview'), ('accepted','Accepted'), ('rejected','Rejected')
+  ] %}
+  {% for key, label in tabs %}
+  <a href="{{ url_for('company_applicants', status=key) }}"
+     class="filter-tab {{ 'active' if status_filter == key else '' }}">
+    {{ label }}
+    <span class="tab-count">{{ counts[key] }}</span>
+  </a>
+  {% endfor %}
+</div>
+
+<!-- ══ قائمة المتقدمين ══ -->
+{% if applicants %}
+<div class="applicant-list">
+  {% for a in applicants %}
+  <div class="card applicant-card">
+    <div class="applicant-head">
+      <div class="applicant-avatar">
+        {{ a.first_name[0] }}{{ a.last_name[0] }}
+      </div>
+      <div class="applicant-id">
+        <div class="applicant-name">
+          <a href="{{ url_for('user_profile', profile_id=a.user_id) }}"
+             style="color:inherit;text-decoration:none">
+            {{ a.first_name }} {{ a.last_name }}
+          </a>
+        </div>
+        <div class="applicant-meta">
+          {{ a.email }}
+          {% if a.university %} · {{ a.university }}{% endif %}
+          {% if a.speciality %} · {{ a.speciality }}{% endif %}
+        </div>
+      </div>
+      <span class="status-pill status-{{ a.status }}">{{ a.status }}</span>
+    </div>
+
+    <div class="applicant-body">
+      <div class="applicant-offer">
+        <span class="ao-label">Applied for</span>
+        <strong>{{ a.title }}</strong>
+        <span class="ao-date">on {{ a.applied_at.strftime('%d %b %Y') if a.applied_at else '—' }}</span>
+      </div>
+      {% if a.message %}
+      <p class="applicant-msg">"{{ a.message }}"</p>
+      {% endif %}
+      {% if a.documents %}
+      <div class="applicant-docs">
+        <span class="ao-label">Attached documents</span>
+        <div class="doc-chips">
+          {% for d in a.documents %}
+          <a href="{{ url_for('static', filename='uploads/' + d.file_path) }}"
+             target="_blank" class="doc-chip">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z" />
+              <polyline points="14 2 14 8 20 8" />
+            </svg>
+            {{ d.file_name }}
+            <span class="doc-chip-type">{{ d.file_type }}</span>
+          </a>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+      {% if a.interview_date %}
+      <p class="interview-note">
+        📅 Interview scheduled: <strong>{{ a.interview_date }}</strong>
+      </p>
+      {% endif %}
+    </div>
+
+    <!-- ══ نموذج تغيير الحالة + زر المراسلة ══ -->
+    <div class="applicant-actions">
+      <form method="POST"
+            action="{{ url_for('company_update_status', app_id=a.id) }}"
+            class="status-form">
+        <select name="status" class="status-select"
+                onchange="toggleDate(this)">
+          {% for s in ['submitted','reviewed','interview','accepted','rejected'] %}
+          <option value="{{ s }}" {{ 'selected' if a.status == s else '' }}>
+            {{ s|capitalize }}
+          </option>
+          {% endfor %}
+        </select>
+        <input type="date" name="interview_date" class="date-input"
+               style="display:{{ 'inline-block' if a.status == 'interview' else 'none' }}"
+               value="{{ a.interview_date or '' }}" />
+        <button type="submit" class="mini-btn solid">Update</button>
+      </form>
+
+      <!-- زر فتح/متابعة محادثة مع المتقدم -->
+      <form method="POST"
+            action="{{ url_for('start_conversation', applicant_user_id=a.user_id) }}"
+            style="margin:0">
+        <button type="submit" class="mini-btn" title="Send a message">
+          💬 Message
+        </button>
+      </form>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="card">
+  <div class="card-body">
+    <div class="empty-state">
+      <p>No applicants in this category yet.</p>
+    </div>
+  </div>
+</div>
+{% endif %}
+
+<script>
+  // إظهار/إخفاء حقل تاريخ المقابلة حسب الحالة المختارة
+  function toggleDate(select) {
+    var dateInput = select.parentElement.querySelector(".date-input");
+    dateInput.style.display = select.value === "interview" ? "inline-block" : "none";
+  }
+</script>
+
+<style>
+  /* ══ تبويبات الفلترة ══ */
+  .filter-tabs {
+    display: flex;
+    gap: 0.4rem;
+    margin-bottom: 1.2rem;
+    flex-wrap: wrap;
+  }
+  .filter-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.5rem 0.9rem;
+    border-radius: 10px;
+    background: var(--white);
+    border: 1px solid var(--fog2);
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--muted);
+    text-decoration: none;
+    transition: all 0.15s;
+  }
+  .filter-tab:hover { color: var(--ink); }
+  .filter-tab.active {
+    background: var(--navy, #2d3a2e);
+    color: var(--white);
+    border-color: var(--navy, #2d3a2e);
+  }
+  .tab-count {
+    background: rgba(0, 0, 0, 0.12);
+    padding: 0.05rem 0.4rem;
+    border-radius: 6px;
+    font-size: 0.72rem;
+  }
+
+  /* ══ بطاقة المتقدم ══ */
+  .applicant-list { display: flex; flex-direction: column; gap: 0.9rem; }
+  .applicant-card { padding: 1.1rem 1.2rem; }
+  .applicant-head {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+  }
+  .applicant-avatar {
+    width: 44px;
+    height: 44px;
+    border-radius: 11px;
+    background: linear-gradient(135deg, #4a7c59, #6d9f7e);
+    color: var(--white);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 0.95rem;
+    flex-shrink: 0;
+  }
+  .applicant-id { flex: 1; }
+  .applicant-name {
+    font-weight: 700;
+    font-size: 0.92rem;
+    color: var(--ink);
+  }
+  .applicant-meta {
+    font-size: 0.76rem;
+    color: var(--muted);
+    margin-top: 0.1rem;
+  }
+  .applicant-body {
+    margin: 0.8rem 0;
+    padding: 0.8rem 0;
+    border-top: 1px solid var(--fog);
+    border-bottom: 1px solid var(--fog);
+  }
+  .ao-label {
+    font-size: 0.72rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .applicant-offer strong { display: block; font-size: 0.88rem; color: var(--ink); }
+  .ao-date { font-size: 0.76rem; color: var(--muted); }
+  .applicant-msg {
+    font-size: 0.82rem;
+    color: var(--text);
+    font-style: italic;
+    margin-top: 0.5rem;
+  }
+  .interview-note {
+    font-size: 0.8rem;
+    color: var(--green, #4a7c59);
+    margin-top: 0.5rem;
+  }
+  /* شرائح المستندات المرفقة */
+  .applicant-docs { margin-top: 0.7rem; }
+  .doc-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-top: 0.35rem;
+  }
+  .doc-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.35rem 0.7rem;
+    background: var(--fog, #ece6db);
+    border-radius: 8px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--ink, #2d2a24);
+    text-decoration: none;
+  }
+  .doc-chip:hover { background: #ddd5c5; }
+  .doc-chip svg { width: 14px; height: 14px; color: #b5835a; }
+  .doc-chip-type {
+    font-size: 0.66rem;
+    background: rgba(0,0,0,0.1);
+    padding: 0.05rem 0.35rem;
+    border-radius: 5px;
+  }
+
+  /* ══ نموذج تغيير الحالة ══ */
+  .status-form {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .status-select,
+  .date-input {
+    padding: 0.5rem 0.7rem;
+    border: 1px solid var(--fog2);
+    border-radius: 8px;
+    font-size: 0.8rem;
+    font-family: "DM Sans", sans-serif;
+    color: var(--ink);
+    background: var(--white);
+  }
+
+  /* ══ شارات الحالة ══ */
+  .status-pill {
+    padding: 0.25rem 0.65rem;
+    border-radius: 7px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: capitalize;
+  }
+  .status-submitted { background: #ece6db; color: #6a5a48; }
+  .status-reviewed  { background: #dce6ec; color: #3a5a6a; }
+  .status-interview { background: #f0e6d0; color: #8a6a2a; }
+  .status-accepted  { background: #e0ece0; color: #3a6a3a; }
+  .status-rejected  { background: #f0e0dc; color: #8a4a3a; }
+
+  /* ══ أزرار صغيرة ══ */
+  .mini-btn {
+    padding: 0.45rem 0.85rem;
+    border-radius: 8px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    border: 1px solid var(--fog2);
+    background: var(--white);
+    color: var(--ink);
+    cursor: pointer;
+    text-decoration: none;
+    font-family: "DM Sans", sans-serif;
+  }
+  .mini-btn.solid {
+    background: var(--green, #4a7c59);
+    color: var(--white);
+    border-color: var(--green, #4a7c59);
+  }
+  .mini-btn.danger { color: #a8503c; }
+  .mini-btn.danger:hover { background: #f0e0dc; }
+</style>
+
+{% endblock %}

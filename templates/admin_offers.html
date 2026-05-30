@@ -1,0 +1,61 @@
+{% extends "base.html" %} {% block content %}
+
+<div class="topbar">
+  <div class="topbar-left">
+    <h1>Manage <span>Offers</span></h1>
+    <p>{{ offers|length }} offer{% if offers|length != 1 %}s{% endif %} on the platform</p>
+  </div>
+</div>
+
+{% if offers %}
+<div class="card">
+  <div class="card-body" style="padding:0">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Offer</th><th>Company</th><th>Location</th>
+          <th>Applicants</th><th>Deadline</th><th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for o in offers %}
+        <tr>
+          <td>
+            <strong>{{ o.title }}</strong><br />
+            <span class="cell-sub">{{ o.domain }}</span>
+          </td>
+          <td>{{ o.company_name }}</td>
+          <td>{{ o.location }}</td>
+          <td><span class="count-badge">{{ o.applicant_count }}</span></td>
+          <td>
+            {% if o.days_left > 0 %}
+            {{ o.deadline }}
+            {% else %}
+            <span style="color:#b5835a;font-weight:600">Closed</span>
+            {% endif %}
+          </td>
+          <td>
+            <div class="row-actions">
+              <a href="{{ url_for('offer_detail', offer_id=o.id) }}" class="mini-btn">View</a>
+              <form action="{{ url_for('admin_delete_offer', offer_id=o.id) }}" method="POST"
+                    style="margin:0"
+                    onsubmit="return confirm('Delete this offer permanently?')">
+                <button type="submit" class="mini-btn danger">Delete</button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% else %}
+<div class="card">
+  <div class="card-body">
+    <div class="empty-state"><p>No offers on the platform yet.</p></div>
+  </div>
+</div>
+{% endif %}
+
+{% endblock %}

@@ -1,0 +1,165 @@
+{% extends "base.html" %}
+{% block content %}
+ 
+<div class="topbar">
+  <div class="topbar-left">
+    <h1>My <span>Messages</span></h1>
+    <p>
+      {% if unread_count > 0 %}
+        {{ unread_count }} unread conversation{% if unread_count > 1 %}s{% endif %} from recruiters
+      {% else %}
+        No unread messages
+      {% endif %}
+    </p>
+  </div>
+  <button class="btn-solid">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+    New Message
+  </button>
+</div>
+ 
+<div class="chat-layout">
+  <!-- Conversations -->
+  <div class="conv-panel">
+    <div class="conv-search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input type="text" placeholder="Search messages…" id="convSearchInput"/>
+    </div>
+    <div class="conv-list">
+      {% if conversations %}
+        {% for c in conversations %}
+        <a href="{{ url_for('messages', conv_id=c.id) }}" class="conv-item {% if active_conv and active_conv.id == c.id %}active{% endif %}" style="text-decoration:none;color:inherit;">
+          <div class="conv-avatar" style="background:linear-gradient(135deg,{{ c.color1 }},{{ c.color2 }})">
+            {{ c.initials }}
+          </div>
+          <div class="conv-info">
+            <div class="conv-row1">
+              <div class="conv-name">{{ c.display_name }}</div>
+              <div class="conv-time">
+                {% if c.last_time %}
+                  {{ c.last_time.strftime('%b %d') }}
+                {% else %}
+                  —
+                {% endif %}
+              </div>
+            </div>
+            <div class="conv-company">{{ c.display_name }}</div>
+            <div class="conv-preview {% if c.unread > 0 %}unread{% endif %}">
+              {{ c.last_message or 'No messages yet' }}
+            </div>
+          </div>
+          {% if c.unread > 0 %}
+          <div class="conv-unread"></div>
+          {% endif %}
+        </a>
+        {% endfor %}
+      {% else %}
+        <div style="padding:2rem 1rem;text-align:center;color:var(--muted);font-size:0.85rem;">
+          No conversations yet
+        </div>
+      {% endif %}
+    </div>
+  </div>
+ 
+  <!-- Chat Area -->
+  <div class="chat-area">
+    {% if active_conv %}
+    <div class="chat-header">
+      <div class="chat-header-avatar" style="background:linear-gradient(135deg,{{ active_conv.color1 }},{{ active_conv.color2 }})">
+        {{ active_conv.initials }}
+      </div>
+      <div class="chat-header-info">
+        {% set other_id = active_conv.user_id if user.role == 'company' else active_conv.company_id %}
+        <div class="chat-header-name">
+          {% if other_id %}
+          <a href="{{ url_for('user_profile', profile_id=other_id) }}"
+             style="color:inherit;text-decoration:none">{{ active_conv.display_name }}</a>
+          {% else %}
+          {{ active_conv.display_name }}
+          {% endif %}
+        </div>
+        <div class="chat-header-sub">{% if user.role == "company" %}Student{% else %}Company{% endif %}</div>
+      </div>
+      <div class="chat-header-actions">
+        <div class="icon-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 12a19.79 19.79 0 01-3-8.59A2 2 0 012.05 2h3a2 2 0 012 1.72 12.84 12.84 0 00.7 2.81A2 2 0 017.1 8.4L5.93 9.57A16 16 0 0014.46 18l1.17-1.17a2 2 0 012.06-.45 12.84 12.84 0 002.81.7A2 2 0 0122 19v3z"/></svg></div>
+        <div class="icon-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg></div>
+      </div>
+    </div>
+ 
+    <div class="messages" id="msgArea">
+      {% if messages_list %}
+        {% set ns = namespace(last_date=None) %}
+        {% for m in messages_list %}
+          {% set current_date = m.sent_at.strftime('%B %d, %Y') %}
+          {% if current_date != ns.last_date %}
+            <div class="msg-date-sep">{{ current_date }}</div>
+            {% set ns.last_date = current_date %}
+          {% endif %}
+          
+          <div class="msg-group">
+            <div class="msg-row {% if m.sender_type == my_sender %}me{% endif %}">
+              <div class="msg-sender-av" style="background:
+                {% if m.sender_type == my_sender %}
+                  linear-gradient(135deg,var(--teal),var(--gold))
+                {% else %}
+                  linear-gradient(135deg,{{ active_conv.color1 }},{{ active_conv.color2 }})
+                {% endif %}
+              ">
+                {% if m.sender_type == my_sender %}
+                  {{ user.first_name[0].upper() }}{{ user.last_name[0].upper() }}
+                {% else %}
+                  {{ active_conv.recruiter_name.split()[0][0] }}{{ active_conv.recruiter_name.split()[-1][0] if active_conv.recruiter_name.split()|length > 1 else '' }}
+                {% endif %}
+              </div>
+              <div class="bubble {% if m.sender_type == my_sender %}me{% else %}them{% endif %}">
+                {{ m.content }}
+                <div class="bubble-time">{{ m.sent_at.strftime('%I:%M %p') }}</div>
+              </div>
+            </div>
+          </div>
+        {% endfor %}
+      {% else %}
+        <div style="text-align:center;color:var(--muted);padding:2rem;">
+          No messages yet. Start the conversation!
+        </div>
+      {% endif %}
+    </div>
+ 
+    <form class="chat-input-area" method="POST" action="{{ url_for('send_message', conv_id=active_conv.id) }}">
+      <textarea class="chat-input" name="content" id="msgInput" placeholder="Type a message…" rows="1" required></textarea>
+      <button type="submit" class="send-btn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+      </button>
+    </form>
+    {% else %}
+    <div style="display:flex;align-items:center;justify-content:center;height:100%;color:var(--muted);font-size:0.95rem;text-align:center;padding:2rem;">
+      Select a conversation to start chatting
+    </div>
+    {% endif %}
+  </div>
+</div>
+ 
+<script>
+// Search filter
+document.getElementById('convSearchInput')?.addEventListener('input', function(e) {
+  const term = e.target.value.toLowerCase();
+  document.querySelectorAll('.conv-item').forEach(item => {
+    const text = item.textContent.toLowerCase();
+    item.style.display = text.includes(term) ? '' : 'none';
+  });
+});
+ 
+// Auto-scroll to bottom
+const msgArea = document.getElementById('msgArea');
+if (msgArea) msgArea.scrollTop = msgArea.scrollHeight;
+ 
+// Submit on Enter
+document.getElementById('msgInput')?.addEventListener('keydown', function(e) {
+  if (e.key === 'Enter' && !e.shiftKey) {
+    e.preventDefault();
+    this.closest('form').submit();
+  }
+});
+</script>
+ 
+{% endblock %}

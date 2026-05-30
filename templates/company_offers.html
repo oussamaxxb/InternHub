@@ -1,0 +1,84 @@
+{% extends "base.html" %} {% block content %}
+
+<div class="topbar">
+  <div class="topbar-left">
+    <h1>My <span>Offers</span></h1>
+    <p>{{ offers|length }} offer{% if offers|length != 1 %}s{% endif %} posted</p>
+  </div>
+  <div class="topbar-actions">
+    <a href="{{ url_for('company_new_offer') }}" class="btn-solid" style="text-decoration:none">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <line x1="12" y1="5" x2="12" y2="19" /><line x1="5" y1="12" x2="19" y2="12" />
+      </svg>
+      Post New Offer
+    </a>
+  </div>
+</div>
+
+{% if offers %}
+<div class="card">
+  <div class="card-body" style="padding:0">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Offer</th><th>Location</th><th>Deadline</th>
+          <th>Applicants</th><th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for o in offers %}
+        <tr>
+          <td>
+            <strong>{{ o.title }}</strong><br />
+            <span class="cell-sub">{{ o.domain }} · {{ o.duration }}</span>
+          </td>
+          <td>{{ o.location }}</td>
+          <td>
+            {% if o.days_left > 0 %}
+            {{ o.deadline }}<br /><span class="cell-sub">{{ o.days_left }} days left</span>
+            {% else %}
+            <span style="color:#b5835a;font-weight:600">Closed</span>
+            {% endif %}
+          </td>
+          <td>
+            <a href="{{ url_for('company_applicants') }}" class="count-badge">
+              {{ o.applicant_count }}
+            </a>
+          </td>
+          <td>
+            <div class="row-actions">
+              <a href="{{ url_for('offer_detail', offer_id=o.id) }}"
+                 class="mini-btn" title="View">View</a>
+              <form action="{{ url_for('company_delete_offer', offer_id=o.id) }}"
+                    method="POST"
+                    onsubmit="return confirm('Delete this offer? This cannot be undone.')">
+                <button type="submit" class="mini-btn danger" title="Delete">Delete</button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% else %}
+<div class="card">
+  <div class="card-body">
+    <div class="empty-state">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+           style="width:48px;height:48px;color:var(--muted);margin-bottom:0.8rem">
+        <path d="M20 7h-9M14 17H5M17 3l-3 4 3 4M7 21l3-4-3-4" />
+      </svg>
+      <h3>No offers yet</h3>
+      <p>Post your first internship offer to start receiving applications.</p>
+      <a href="{{ url_for('company_new_offer') }}" class="btn-solid"
+         style="text-decoration:none;margin-top:0.8rem;display:inline-flex">
+        Post New Offer
+      </a>
+    </div>
+  </div>
+</div>
+{% endif %}
+
+{% endblock %}

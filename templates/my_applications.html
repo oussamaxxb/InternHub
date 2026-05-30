@@ -1,0 +1,460 @@
+{% extends "base.html" %} {% block content %}
+<div class="topbar">
+  <div class="topbar-left">
+    <h1>My <span>Applications</span></h1>
+    <p>Track and manage all your internship applications</p>
+  </div>
+  <div class="topbar-actions">
+    <button class="btn-ghost">
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+      >
+        <line x1="8" y1="6" x2="21" y2="6" />
+        <line x1="8" y1="12" x2="21" y2="12" />
+        <line x1="8" y1="18" x2="21" y2="18" />
+        <line x1="3" y1="6" x2="3.01" y2="6" />
+        <line x1="3" y1="12" x2="3.01" y2="12" />
+        <line x1="3" y1="18" x2="3.01" y2="18" />
+      </svg>
+      Export
+    </button>
+    <button class="btn-solid" onclick="location.href='{{ url_for('offers') }}'">
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+      >
+        <line x1="12" y1="5" x2="12" y2="19" />
+        <line x1="5" y1="12" x2="19" y2="12" />
+      </svg>
+      New Application
+    </button>
+  </div>
+</div>
+
+{# ════════════════ Hero Banner ════════════════ #}
+<div class="hero-banner">
+  <div class="hero-text">
+    <h2>
+      {{ stats.pending + stats.interview }} application{{ 's' if (stats.pending
+      + stats.interview) != 1 else '' }}<br /><em>in progress</em>
+    </h2>
+    <p>
+      {% if stats.interview > 0 %} {{ stats.interview }} interview{{ 's' if
+      stats.interview != 1 else '' }} scheduled, {{ stats.pending }} awaiting
+      recruiter response. {% elif stats.pending > 0 %} {{ stats.pending }}
+      application{{ 's' if stats.pending != 1 else '' }} awaiting recruiter
+      response. {% else %} No active applications. Browse offers to start
+      applying! {% endif %}
+    </p>
+  </div>
+  <div class="hero-stats">
+    <div class="hst">
+      <div class="hst-num">{{ stats.all }}</div>
+      <div class="hst-lbl">Sent</div>
+    </div>
+    <div class="hst">
+      <div class="hst-num">{{ stats.interview }}</div>
+      <div class="hst-lbl">Interview</div>
+    </div>
+    <div class="hst">
+      <div class="hst-num">{{ stats.accepted }}</div>
+      <div class="hst-lbl">Accepted</div>
+    </div>
+  </div>
+</div>
+
+{# ════════════════ Tabs ════════════════ #}
+<div class="tab-bar">
+  <a
+    href="{{ url_for('my_applications', tab='all') }}"
+    class="tab {% if active_tab == 'all' %}active{% endif %}"
+  >
+    All<span class="tab-count">{{ stats.all }}</span>
+  </a>
+  <a
+    href="{{ url_for('my_applications', tab='pending') }}"
+    class="tab {% if active_tab == 'pending' %}active{% endif %}"
+  >
+    Pending<span class="tab-count">{{ stats.pending }}</span>
+  </a>
+  <a
+    href="{{ url_for('my_applications', tab='interview') }}"
+    class="tab {% if active_tab == 'interview' %}active{% endif %}"
+  >
+    Interview<span class="tab-count">{{ stats.interview }}</span>
+  </a>
+  <a
+    href="{{ url_for('my_applications', tab='accepted') }}"
+    class="tab {% if active_tab == 'accepted' %}active{% endif %}"
+  >
+    Accepted<span class="tab-count">{{ stats.accepted }}</span>
+  </a>
+  <a
+    href="{{ url_for('my_applications', tab='rejected') }}"
+    class="tab {% if active_tab == 'rejected' %}active{% endif %}"
+  >
+    Rejected<span class="tab-count">{{ stats.rejected }}</span>
+  </a>
+</div>
+
+<div class="content-layout">
+  <div>
+    <div class="app-list">
+      {# ════════════════ حلقة عرض الطلبات ════════════════ #} {% if
+      applications %} {% for app in applications %}
+      <div class="app-card">
+        <div class="app-card-top">
+          {# شعار من initials الشركة (لون مولد من الاسم) #}
+          <div
+            class="app-logo"
+            style="background: linear-gradient(135deg, #2d3436, #636e72)"
+          >
+            {{ app.initials }}
+          </div>
+          <div class="app-head">
+            <div class="app-company">
+              {% if app.company_id %}
+              <a href="{{ url_for('user_profile', profile_id=app.company_id) }}" style="color:inherit;text-decoration:none">{{ app.company_name }}</a>
+              {% else %}{{ app.company_name }}{% endif %}
+            </div>
+            <div class="app-title">{{ app.title }}</div>
+            <div class="app-location">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+              >
+                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z" />
+                <circle cx="12" cy="10" r="3" />
+              </svg>
+              {{ app.location }}
+            </div>
+          </div>
+          <span class="badge {{ app.badge_class }}">
+            {% if app.status == 'interview' %}
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <path
+                d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"
+              />
+            </svg>
+            {% endif %} {{ app.badge_label }}
+          </span>
+        </div>
+
+        <div class="app-card-body">
+          {# ════════════════ Timeline ديناميكي ════════════════ #}
+          <div class="timeline">
+            {# الخطوة 1: Applied — دائماً مكتملة #}
+            <div class="t-step">
+              <div class="t-dot done">
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.5"
+                >
+                  <polyline points="20 6 9 17 4 12" />
+                </svg>
+              </div>
+              <div class="t-lbl">Applied</div>
+            </div>
+
+            {# الخطوة 2: Reviewed #}
+            <div class="t-step">
+              <div
+                class="t-dot {% if app.progress > 1 %}done{% elif app.progress == 1 %}current{% endif %}"
+              >
+                {% if app.progress > 1 %}
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.5"
+                >
+                  <polyline points="20 6 9 17 4 12" />
+                </svg>
+                {% elif app.progress == 1 %}
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                >
+                  <circle cx="12" cy="12" r="10" />
+                  <polyline points="12 6 12 12 16 14" />
+                </svg>
+                {% else %}
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                >
+                  <circle cx="12" cy="12" r="10" />
+                </svg>
+                {% endif %}
+              </div>
+              <div class="t-lbl">Reviewed</div>
+            </div>
+
+            {# الخطوة 3: Interview #}
+            <div class="t-step">
+              <div
+                class="t-dot {% if app.progress > 2 %}done{% elif app.progress == 2 %}current{% endif %}"
+              >
+                {% if app.progress > 2 %}
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.5"
+                >
+                  <polyline points="20 6 9 17 4 12" />
+                </svg>
+                {% else %}
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                >
+                  <path
+                    d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"
+                  />
+                </svg>
+                {% endif %}
+              </div>
+              <div class="t-lbl">Interview</div>
+            </div>
+
+            {# الخطوة 4: Decision #}
+            <div class="t-step">
+              <div
+                class="t-dot {% if app.progress == 3 %}{% if app.status == 'accepted' %}done{% elif app.status == 'rejected' %}rejected{% endif %}{% endif %}"
+              >
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                >
+                  <polyline points="20 6 9 17 4 12" />
+                </svg>
+              </div>
+              <div class="t-lbl">Decision</div>
+            </div>
+          </div>
+
+          <div class="app-meta">
+            <div class="app-date">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+              >
+                <rect x="3" y="4" width="18" height="18" rx="2" />
+                <line x1="16" y1="2" x2="16" y2="6" />
+                <line x1="8" y1="2" x2="8" y2="6" />
+                <line x1="3" y1="10" x2="21" y2="10" />
+              </svg>
+              Applied {{ app.applied_at.strftime('%b %d') }} {% if app.status ==
+              'interview' and app.interview_date %} · Interview: {{
+              app.interview_date.strftime('%b %d') }} {% elif app.status ==
+              'submitted' or app.status == 'reviewed' %} {% if app.deadline %}·
+              Closes {{ app.deadline.strftime('%b %d') }}{% endif %} {% endif %}
+            </div>
+            <div class="app-actions">
+              {% if app.status in ['submitted', 'reviewed'] %}
+              <form
+                action="{{ url_for('withdraw_application', app_id=app.app_id) }}"
+                method="POST"
+                style="display: inline"
+              >
+                <button
+                  type="submit"
+                  class="btn-sm btn-sm-ghost"
+                  onclick="
+                    return confirm('Are you sure you want to withdraw?');
+                  "
+                >
+                  Withdraw
+                </button>
+              </form>
+              <button
+                class="btn-sm btn-sm-solid"
+                onclick="location.href='{{ url_for('offers') }}#offer-{{ app.offer_id }}'"
+              >
+                View Details
+              </button>
+              {% elif app.status == 'interview' %}
+              <button class="btn-sm btn-sm-ghost">View Offer</button>
+              <button class="btn-sm btn-sm-solid">Prep Interview</button>
+              {% elif app.status == 'accepted' %}
+              <button class="btn-sm btn-sm-solid">View Offer Letter</button>
+              {% else %}
+              <button class="btn-sm btn-sm-ghost">View Details</button>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+      </div>
+      {% endfor %} {% else %} {# ════════════════ حالة الفراغ ════════════════
+      #}
+      <div class="app-card" style="text-align: center; padding: 40px">
+        <h3>No applications yet</h3>
+        <p style="color: #888; margin: 12px 0 20px">
+          {% if active_tab == 'all' %} Start applying to internship offers to
+          track them here. {% else %} No applications match the "{{ active_tab
+          }}" filter. {% endif %}
+        </p>
+        <button
+          class="btn-solid"
+          onclick="location.href='{{ url_for('offers') }}'"
+        >
+          Browse Offers
+        </button>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+
+  {# ════════════════ Right Panel ════════════════ #}
+  <div class="right-panel">
+    {# ─── Application Funnel ─── #}
+    <div class="rpanel-card">
+      <div class="rpanel-header">
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+        >
+          <line x1="18" y1="20" x2="18" y2="10" />
+          <line x1="12" y1="20" x2="12" y2="4" />
+          <line x1="6" y1="20" x2="6" y2="14" />
+        </svg>
+        <span class="rpanel-header-title">Application Funnel</span>
+      </div>
+      <div class="rpanel-body">
+        <div class="funnel-list">
+          {% set total = stats.all if stats.all > 0 else 1 %} {% set
+          reviewed_plus = stats.get('reviewed', 0) + stats.interview +
+          stats.accepted + stats.rejected %}
+
+          <div class="funnel-row">
+            <div class="funnel-label">Submitted</div>
+            <div class="funnel-bar-wrap">
+              <div
+                class="funnel-fill"
+                style="width: 100%; background: var(--teal)"
+              ></div>
+            </div>
+            <div class="funnel-count">{{ stats.all }}</div>
+          </div>
+          <div class="funnel-row">
+            <div class="funnel-label">Reviewed</div>
+            <div class="funnel-bar-wrap">
+              <div
+                class="funnel-fill"
+                style="width:{{ (reviewed_plus / total * 100) | round | int }}%;background:var(--teal-l);"
+              ></div>
+            </div>
+            <div class="funnel-count">{{ reviewed_plus }}</div>
+          </div>
+          <div class="funnel-row">
+            <div class="funnel-label">Interview</div>
+            <div class="funnel-bar-wrap">
+              <div
+                class="funnel-fill"
+                style="width:{{ (stats.interview / total * 100) | round | int }}%;background:var(--gold);"
+              ></div>
+            </div>
+            <div class="funnel-count">{{ stats.interview }}</div>
+          </div>
+          <div class="funnel-row">
+            <div class="funnel-label">Accepted</div>
+            <div class="funnel-bar-wrap">
+              <div
+                class="funnel-fill"
+                style="width:{{ (stats.accepted / total * 100) | round | int }}%;background:#27ae60;"
+              ></div>
+            </div>
+            <div class="funnel-count">{{ stats.accepted }}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    {# ─── Recruiter Notes ─── #}
+    <div class="rpanel-card">
+      <div class="rpanel-header">
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+        >
+          <path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z" />
+        </svg>
+        <span class="rpanel-header-title">Recruiter Notes</span>
+      </div>
+      <div class="rpanel-body">
+        <div class="note-list">
+          {% if notes %} {% for note in notes %}
+          <div class="note-item">
+            <div class="note-company">{{ note.company_name }}</div>
+            <div class="note-text">{{ note.note_text }}</div>
+            <div class="note-time">
+              {{ note.created_at.strftime('%b %d, %Y') }}
+            </div>
+          </div>
+          {% endfor %} {% else %}
+          <div class="note-item">
+            <div class="note-text" style="color: #888">
+              No recruiter notes yet.
+            </div>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    {# ─── Tip card (تنبيه المقابلة) ─── #} {% if upcoming_interview and
+    days_to_interview is not none %}
+    <div class="tip-card">
+      <div class="tip-icon">
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+        >
+          <path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z" />
+        </svg>
+      </div>
+      <div class="tip-title">
+        Interview on {{ upcoming_interview.interview_date.strftime('%B %d') }}
+      </div>
+      <div class="tip-text">
+        Your {{ upcoming_interview.company_name }} interview is in {{
+        days_to_interview }} day{{ 's' if days_to_interview != 1 else '' }}.
+        Practice common questions and prepare your portfolio.
+      </div>
+      <button class="tip-btn">Prep Resources →</button>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
